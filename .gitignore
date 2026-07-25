@@ -3,10 +3,8 @@ __pycache__/
 *.pyc
 .venv/
 venv/
-chroma_db/
 .Rhistory
 data/raw/
-data/chunks.json
 Chatgpt_interview
 INTERVIEW_PREP.md
 PROGRESS.md
