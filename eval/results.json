@@ -1,0 +1,495 @@
+{
+  "summary": {
+    "num_answerable_questions": 15,
+    "num_no_answer_questions": 3,
+    "correctness": 1.0,
+    "faithfulness": 0.8555555555555556,
+    "citation_accuracy": 1.0,
+    "no_answer_accuracy": 1.0
+  },
+  "results": [
+    {
+      "question": "How do I add a background task in FastAPI?",
+      "type": "answerable",
+      "answer": "To add a background task in FastAPI, you can follow these steps:\n\n1. **Import `BackgroundTasks`:** You need to import `BackgroundTasks` from `fastapi`.\n2. **Create a task function:** Define a function that you want to run in the background. This function can be a standard function or an asynchronous function.\n3. **Use `.add_task()` method:** In your path operation function, pass the task function along with any required arguments to the `background_tasks` parameter using the `.add_task()` method.\n\nHere\u2019s an example code that demonstrates this:\n\n```python\nfrom fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\n\ndef write_notification(email: str, message=\"\"):\n    with open(\"log.txt\", mode=\"w\") as email_file:\n        content = f\"notification for {email}: {message}\"\n        email_file.write(content)\n\n@app.post(\"/send-notification/{email}\")\nasync def send_notification(email: str, background_tasks: BackgroundTasks):\n    background_tasks.add_task(write_notification, email, message=\"some notification\")\n    return {\"message\": \"Notification sent in the background\"}\n```\n\nIn this example, when a POST request is made to `/send-notification/{email}`, the `send_notification` function adds the `write_notification` function as a background task, which writes a notification message to a file after the response is sent [1][2].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "BackgroundTasks",
+          "add_task"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "In this example, when a POST request is made to `/send-notification/{email}`, the `send_notification` function adds the `write_notification` function as a background task, which writes a notification message to a file after the response is sent .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/background-tasks.md",
+          "heading": "Add the background task",
+          "supported": true
+        },
+        {
+          "claim": "In this example, when a POST request is made to `/send-notification/{email}`, the `send_notification` function adds the `write_notification` function as a background task, which writes a notification message to a file after the response is sent .",
+          "citation": 2,
+          "source": "docs/en/docs/tutorial/background-tasks.md",
+          "heading": "Create a task function",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I declare a path parameter with a type in FastAPI?",
+      "type": "answerable",
+      "answer": "You can declare a path parameter with a type in FastAPI by using standard Python type annotations in the function definition. Here's an example:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int):\n    return {\"item_id\": item_id}\n```\n\nIn this example, `item_id` is declared to be of type `int`, ensuring that FastAPI knows to expect an integer in that path parameter [1].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "path parameter",
+          "int"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "In this example, `item_id` is declared to be of type `int`, ensuring that FastAPI knows to expect an integer in that path parameter .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/path-params.md",
+          "heading": "Path parameters with types",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I add extra validation to a query parameter, like a max length?",
+      "type": "answerable",
+      "answer": "To add extra validation, such as a maximum length, to a query parameter in FastAPI, you can use the `Annotated` type along with `Query`. Here's an example of how to do this:\n\n```python\nfrom typing import Annotated\nfrom fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(q: Annotated[str | None, Query(max_length=50)] = None):\n    results = {\"items\": [{\"item_id\": \"Foo\"}, {\"item_id\": \"Bar\"}]}\n    if q:\n        results.update({\"q\": q})\n    return results\n```\n\nIn this code snippet, the `Query(max_length=50)` specifies that the query parameter `q` should have a maximum length of 50 characters. The parameter is still optional as its default value is set to `None` [1].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "Query",
+          "max_length"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "In this code snippet, the `Query(max_length=50)` specifies that the query parameter `q` should have a maximum length of 50 characters. The parameter is still optional as its default value is set to `None` .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+          "heading": "Add `Query` to `Annotated` in the `q` parameter",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I declare a request body using a Pydantic model in FastAPI?",
+      "type": "answerable",
+      "answer": "To declare a request body in FastAPI using a Pydantic model, you define a Pydantic model class that specifies the data structure and types. Then, you use this model as a parameter in your FastAPI route function. FastAPI will recognize this parameter as the request body.\n\nHere is an example:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n\napp = FastAPI()\n\n@app.put(\"/items/{item_id}\")\nasync def update_item(item_id: int, item: Item):\n    return {\"item_id\": item_id, **item.model_dump()}\n```\n\nIn this example, the `Item` model declares the expected structure of the request body. The `update_item` function includes the `item` parameter, which FastAPI will populate with the data from the request body based on the `Item` model definition [1][4].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "BaseModel"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 0.5
+      },
+      "verifications": [
+        {
+          "claim": "In this example, the `Item` model declares the expected structure of the request body. The `update_item` function includes the `item` parameter, which FastAPI will populate with the data from the request body based on the `Item` model definition .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/body.md",
+          "heading": "Request Body",
+          "supported": false
+        },
+        {
+          "claim": "In this example, the `Item` model declares the expected structure of the request body. The `update_item` function includes the `item` parameter, which FastAPI will populate with the data from the request body based on the `Item` model definition .",
+          "citation": 4,
+          "source": "docs/en/docs/tutorial/body.md",
+          "heading": "Request body + path parameters",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I set a custom HTTP status code for a response in FastAPI?",
+      "type": "answerable",
+      "answer": "You can set a custom HTTP status code for a response in FastAPI by using the `status_code` parameter in the path operation decorator ( such as `@app.get()`, `@app.post()`, etc.). Here's an example:\n\n```python\nfrom fastapi import FastAPI, status\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    description: str | None = None\n    price: float\n    tax: float | None = None\n    tags: set[str] = set()\n\n@app.post(\"/items/\", status_code=status.HTTP_201_CREATED)\nasync def create_item(item: Item) -> Item:\n    return item\n```\n\nIn this example, the `status_code` is set to `status.HTTP_201_CREATED`, which corresponds to a successful creation of a resource [1][3]. You can also specify a numeric status code directly, like `201`, if you prefer [1].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "status_code"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 0.6666666666666666
+      },
+      "verifications": [
+        {
+          "claim": "In this example, the `status_code` is set to `status.HTTP_201_CREATED`, which corresponds to a successful creation of a resource . You can also specify a numeric status code directly, like `201`, if you prefer .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/response-status-code.md",
+          "heading": "Response Status Code",
+          "supported": false
+        },
+        {
+          "claim": "In this example, the `status_code` is set to `status.HTTP_201_CREATED`, which corresponds to a successful creation of a resource . You can also specify a numeric status code directly, like `201`, if you prefer .",
+          "citation": 3,
+          "source": "docs/en/docs/tutorial/path-operation-configuration.md",
+          "heading": "Response Status Code",
+          "supported": true
+        },
+        {
+          "claim": "In this example, the `status_code` is set to `status.HTTP_201_CREATED`, which corresponds to a successful creation of a resource . You can also specify a numeric status code directly, like `201`, if you prefer .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/response-status-code.md",
+          "heading": "Response Status Code",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I raise a custom HTTP error with a specific status code in FastAPI?",
+      "type": "answerable",
+      "answer": "To raise a custom HTTP error with a specific status code in FastAPI, you can use the `HTTPException` class. You create an instance of `HTTPException` and raise it when a certain condition occurs, such as when an item is not found. Here's an example:\n\n```python\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\n\nitems = {\"foo\": \"The Foo Wrestlers\"}\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str):\n    if item_id not in items:\n        raise HTTPException(status_code=404, detail=\"Item not found\")\n    return {\"item\": items[item_id]}\n```\n\nIn this example, if the requested `item_id` is not in the `items` dictionary, an `HTTPException` with a status code of `404` and a detail message of `\"Item not found\"` is raised [1].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "HTTPException"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "In this example, if the requested `item_id` is not in the `items` dictionary, an `HTTPException` with a status code of `404` and a detail message of `\"Item not found\"` is raised .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/handling-errors.md",
+          "heading": "Use `HTTPException`",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I run cleanup code after a request finishes using a dependency?",
+      "type": "answerable",
+      "answer": "To run cleanup code after a request finishes using a dependency in FastAPI, you can define a dependency function that uses `yield`. The code after the `yield` statement will serve as the cleanup code and will be executed after the request is processed and before the response is sent to the client.\n\nHere is an example of how to implement this:\n\n```python\nfrom typing import Annotated\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\ndef get_username():\n    try:\n        yield \"Rick\"\n    finally:\n        print(\"Cleanup up before response is sent\")\n\n@app.get(\"/users/me\")\ndef get_user_me(username: Annotated[str, Depends(get_username)]):\n    return username\n```\n\nIn this example, `\"Cleanup up before response is sent\"` will be printed after the request is handled, demonstrating the cleanup code executing after the request processing but before sending the response to the client. The dependency function `get_username` contains the cleanup steps after the `yield` statement, ensuring they run at the appropriate time [1][2].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "yield"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "In this example, `\"Cleanup up before response is sent\"` will be printed after the request is handled, demonstrating the cleanup code executing after the request processing but before sending the response to the client. The dependency function `get_username` contains the cleanup steps after the `yield` statement, ensuring they run at the appropriate time .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "Early exit and `scope`",
+          "supported": true
+        },
+        {
+          "claim": "In this example, `\"Cleanup up before response is sent\"` will be printed after the request is handled, demonstrating the cleanup code executing after the request processing but before sending the response to the client. The dependency function `get_username` contains the cleanup steps after the `yield` statement, ensuring they run at the appropriate time .",
+          "citation": 2,
+          "source": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "Dependencies with yield",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I secure an endpoint with OAuth2 and JWT tokens in FastAPI?",
+      "type": "answerable",
+      "answer": "To secure an endpoint with OAuth2 and JWT tokens in FastAPI, you can follow these steps:\n\n1. **Set up OAuth2 with Password and Bearer tokens**:\n   You will need to use `OAuth2PasswordBearer` to define a token URL for your application.\n\n   ```python\n   from fastapi import Depends, FastAPI, HTTPException, status\n   from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm\n\n   oauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n   ```\n\n2. **Define a token endpoint**:\n   Create an endpoint for users to log in and receive their access tokens. In this example, when a user logs in successfully, their username is returned as the access token.\n\n   ```python\n   @app.post(\"/token\")\n   async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()]):\n       user_dict = fake_users_db.get(form_data.username)\n       if not user_dict:\n           raise HTTPException(status_code=400, detail=\"Incorrect username or password\")\n       user = UserInDB(**user_dict)\n       hashed_password = fake_hash_password(form_data.password)\n       if not hashed_password == user.hashed_password:\n           raise HTTPException(status_code=400, detail=\"Incorrect username or password\")\n\n       return {\"access_token\": user.username, \"token_type\": \"bearer\"}\n   ```\n\n3. **Create a utility function to decode the token and secure your endpoints**:\n   Implement a function to decode and verify the token to ensure users are authenticated before accessing secured resources.\n\n   ```python\n   async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):\n       user = fake_decode_token(token)\n       if not user:\n           raise HTTPException(\n               status_code=status.HTTP_401_UNAUTHORIZED,\n               detail=\"Not authenticated\",\n               headers={\"WWW-Authenticate\": \"Bearer\"},\n           )\n       return user\n   ```\n\n4. **Use dependency injection to protect your endpoint**:\n   Now you can create protected routes in your application by using the dependency.\n\n   ```python\n   @app.get(\"/users/me\")\n   async def read_users_me(current_user: Annotated[User, Depends(get_current_user)]):\n       return current_user\n   ```\n\nBy following these steps, you can secure your FastAPI endpoints using OAuth2 and JWT tokens effectively [1][3][5]. Remember to implement proper hashing for passwords and use a secure method to generate and manage your JWT tokens as per best practices.",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "JWT",
+          "OAuth2"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 0.6666666666666666
+      },
+      "verifications": [
+        {
+          "claim": "By following these steps, you can secure your FastAPI endpoints using OAuth2 and JWT tokens effectively . Remember to implement proper hashing for passwords and use a secure method to generate and manage your JWT tokens as per best practices.",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+          "heading": "Recap",
+          "supported": true
+        },
+        {
+          "claim": "By following these steps, you can secure your FastAPI endpoints using OAuth2 and JWT tokens effectively . Remember to implement proper hashing for passwords and use a secure method to generate and manage your JWT tokens as per best practices.",
+          "citation": 3,
+          "source": "docs/en/docs/tutorial/security/first-steps.md",
+          "heading": "Security - First Steps",
+          "supported": true
+        },
+        {
+          "claim": "By following these steps, you can secure your FastAPI endpoints using OAuth2 and JWT tokens effectively . Remember to implement proper hashing for passwords and use a secure method to generate and manage your JWT tokens as per best practices.",
+          "citation": 5,
+          "source": "docs/en/docs/tutorial/security/simple-oauth2.md",
+          "heading": "Return the token",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "question": "How do I read a cookie value in a FastAPI path operation?",
+      "type": "answerable",
+      "answer": "To read a cookie value in a FastAPI path operation, you can use the `Cookie` class from FastAPI to declare the cookie parameter. Here's a simple example:\n\n```python\nfrom typing import Annotated\nfrom fastapi import Cookie, FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(ads_id: Annotated[str | None, Cookie()] = None):\n    return {\"ads_id\": ads_id}\n```\n\nIn this example, the `ads_id` parameter is declared as a cookie parameter using `Cookie()`. When a request is made to the `/items/` endpoint, FastAPI will extract the value of the specified cookie and pass it to the `read_items` function [1].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "Cookie"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "In this example, the `ads_id` parameter is declared as a cookie parameter using `Cookie()`. When a request is made to the `/items/` endpoint, FastAPI will extract the value of the specified cookie and pass it to the `read_items` function .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/cookie-params.md",
+          "heading": "Declare `Cookie` parameters",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I read a custom request header in FastAPI?",
+      "type": "answerable",
+      "answer": "To read a custom request header in FastAPI, you can use the `Header` class. Here's an example of how to do this:\n\n```python\nfrom typing import Annotated\nfrom fastapi import FastAPI, Header\n\napp = FastAPI()\n\n@app.get(\"/items/\")\nasync def read_items(user_agent: Annotated[str | None, Header()] = None):\n    return {\"User-Agent\": user_agent}\n```\n\nIn this code, the `user_agent` parameter is annotated with `Header()`, which tells FastAPI to read the `User-Agent` header from the incoming request. If the header is present, its value will be passed to the `read_items` function; if not, `user_agent` will be `None` [3].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "Header"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "In this code, the `user_agent` parameter is annotated with `Header()`, which tells FastAPI to read the `User-Agent` header from the incoming request. If the header is present, its value will be passed to the `read_items` function; if not, `user_agent` will be `None` .",
+          "citation": 3,
+          "source": "docs/en/docs/tutorial/header-params.md",
+          "heading": "Import `Header`",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I enable CORS so a frontend on a different origin can call my FastAPI backend?",
+      "type": "answerable",
+      "answer": "To enable CORS in your FastAPI application so that a frontend on a different origin can call your backend, you need to use `CORSMiddleware`. Here are the steps you can follow:\n\n1. **Import `CORSMiddleware`:**\n\n   ```python\n   from fastapi.middleware.cors import CORSMiddleware\n   ```\n\n2. **Create a list of allowed origins (as strings):**\n\n   ```python\n   origins = [\n       \"http://localhost.tiangolo.com\",\n       \"https://localhost.tiangolo.com\",\n       \"http://localhost\",\n       \"http://localhost:8080\",\n   ]\n   ```\n\n3. **Add `CORSMiddleware` to your FastAPI application:**\n\n   ```python\n   app.add_middleware(\n       CORSMiddleware,\n       allow_origins=origins,  # List of allowed origins\n       allow_credentials=True,   # Whether to allow credentials\n       allow_methods=[\"*\"],      # Allow all HTTP methods\n       allow_headers=[\"*\"],      # Allow all headers\n   )\n   ```\n\nHere\u2019s a full example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost.tiangolo.com\",\n    \"https://localhost.tiangolo.com\",\n    \"http://localhost\",\n    \"http://localhost:8080\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/\")\nasync def main():\n    return {\"message\": \"Hello World\"}\n```\n\nThe parameters `allow_origins`, `allow_methods`, and `allow_headers` must be explicitly specified if `allow_credentials` is set to `True` because all of them cannot be wildcarded if credentials are involved [1]. This configuration allows your frontend at, for example, `http://localhost:8080`, to successfully communicate with your backend [2].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "CORS",
+          "origin"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 0.5
+      },
+      "verifications": [
+        {
+          "claim": "The parameters `allow_origins`, `allow_methods`, and `allow_headers` must be explicitly specified if `allow_credentials` is set to `True` because all of them cannot be wildcarded if credentials are involved . This configuration allows your frontend at, for example, `http://localhost:8080`, to successfully communicate with your backend .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/cors.md",
+          "heading": "Use `CORSMiddleware`",
+          "supported": true
+        },
+        {
+          "claim": "The parameters `allow_origins`, `allow_methods`, and `allow_headers` must be explicitly specified if `allow_credentials` is set to `True` because all of them cannot be wildcarded if credentials are involved . This configuration allows your frontend at, for example, `http://localhost:8080`, to successfully communicate with your backend .",
+          "citation": 2,
+          "source": "docs/en/docs/tutorial/cors.md",
+          "heading": "Steps",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "question": "How do I write automated tests for a FastAPI application?",
+      "type": "answerable",
+      "answer": "To write automated tests for a FastAPI application, you can follow these steps:\n\n1. **Structure Your Application:**\n   Organize your FastAPI app in a directory structure. For example:\n\n   ```\n   .\n   \u251c\u2500\u2500 app\n   \u2502   \u251c\u2500\u2500 __init__.py\n   \u2502   \u251c\u2500\u2500 main.py\n   \u2502   \u2514\u2500\u2500 test_main.py\n   ```\n\n   In `main.py`, create your FastAPI app:\n\n   ```python\n   from fastapi import FastAPI\n\n   app = FastAPI()\n\n   @app.get(\"/\")\n   async def read_main():\n       return {\"msg\": \"Hello World\"}\n   ```\n\n2. **Set Up Tests:**\n   Create a `test_main.py` file in the same directory. This allows you to use relative imports to import your app:\n\n   ```python\n   from fastapi.testclient import TestClient\n   from .main import app\n\n   client = TestClient(app)\n\n   def test_read_main():\n       response = client.get(\"/\")\n       assert response.status_code == 200\n       assert response.json() == {\"msg\": \"Hello World\"}\n   ```\n\n   The `TestClient` allows you to send requests to your FastAPI application as if you were interacting with a real server [1].\n\n3. **Use Pytest:**\n   Your test functions should have names that start with `test_`, which is the convention used by `pytest`. When you run your tests, `pytest` will automatically discover these functions [2].\n\n4. **Test Different Scenarios:**\n   You can also test various endpoints with different scenarios. For example, consider a scenario where your app has more operations such as handling headers and different responses:\n\n   ```python\n   from fastapi import FastAPI, Header, HTTPException\n   from pydantic import BaseModel\n\n   app = FastAPI()\n\n   @app.get(\"/items/{item_id}\")\n   async def read_item(item_id: str, x_token: str = Header(...)):\n       # Add logic to return items or raise exceptions based on x_token\n       pass\n   ```\n\n   Corresponding tests can check for success and error conditions [5] by sending appropriate headers.\n\n5. **Installing Dependencies:**\n   Make sure you have `httpx` installed, as it\u2019s required for the `TestClient`. You can add it to your project using this command:\n\n   ```console\n   $ uv add httpx\n   ```\n\nThis process enables you to create effective automated tests for your FastAPI application [2][3].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "TestClient"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "The `TestClient` allows you to send requests to your FastAPI application as if you were interacting with a real server .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/testing.md",
+          "heading": "Separating tests",
+          "supported": true
+        },
+        {
+          "claim": "3. **Use Pytest:**\n   Your test functions should have names that start with `test_`, which is the convention used by `pytest`. When you run your tests, `pytest` will automatically discover these functions .",
+          "citation": 2,
+          "source": "docs/en/docs/tutorial/testing.md",
+          "heading": "Using `TestClient`",
+          "supported": true
+        },
+        {
+          "claim": "Corresponding tests can check for success and error conditions  by sending appropriate headers.",
+          "citation": 5,
+          "source": "docs/en/docs/tutorial/testing.md",
+          "heading": "Testing: extended example",
+          "supported": true
+        },
+        {
+          "claim": "This process enables you to create effective automated tests for your FastAPI application .",
+          "citation": 2,
+          "source": "docs/en/docs/tutorial/testing.md",
+          "heading": "Using `TestClient`",
+          "supported": true
+        },
+        {
+          "claim": "This process enables you to create effective automated tests for your FastAPI application .",
+          "citation": 3,
+          "source": "docs/en/docs/tutorial/testing.md",
+          "heading": "Testing",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I connect a FastAPI app to a SQL database?",
+      "type": "answerable",
+      "answer": "To connect a FastAPI app to a SQL database, you can use **SQLModel**, which is efficient for FastAPI applications that require SQL databases. Here's a basic setup using SQLite with SQLModel:\n\n1. Import the necessary modules and create your data model:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException, Query\nfrom sqlmodel import Field, Session, SQLModel, create_engine, select\n\nclass Hero(SQLModel, table=True):\n    id: int | None = Field(default=None, primary_key=True)\n    name: str = Field(index=True)\n    age: int | None = Field(default=None, index=True)\n    secret_name: str\n```\n\n2. Configure your database connection:\n\n```python\nsqlite_file_name = \"database.db\"\nsqlite_url = f\"sqlite:///{sqlite_file_name}\"\n\nconnect_args = {\"check_same_thread\": False}\nengine = create_engine(sqlite_url, connect_args=connect_args)\n```\n\n3. Create the database tables:\n\n```python\ndef create_db_and_tables():\n    SQLModel.metadata.create_all(engine)\n```\n\n4. Set up a function to manage database sessions:\n\n```python\ndef get_session():\n    with Session(engine) as session:\n        yield session\n```\n\n5. Create your FastAPI app and start the database setup:\n\n```python\napp = FastAPI()\n\n@app.on_event(\"startup\")\ndef on_startup():\n    create_db_and_tables()\n```\n\n6. Finally, define your API endpoints to interact with the database:\n\n```python\n@app.post(\"/heroes/\")\ndef create_hero(hero: Hero, session: SessionDep) -> Hero:\n    session.add(hero)\n    session.commit()\n    session.refresh(hero)\n    return hero\n\n@app.get(\"/heroes/\")\ndef read_heroes(session: SessionDep) -> list[Hero]:\n    heroes = session.exec(select(Hero)).all()\n    return heroes\n\n@app.get(\"/heroes/{hero_id}\")\ndef read_hero(hero_id: int, session: SessionDep) -> Hero:\n    hero = session.get(Hero, hero_id)\n    if not hero:\n        raise HTTPException(status_code=404, detail=\"Hero not found\")\n    return hero\n\n@app.delete(\"/heroes/{hero_id}\")\ndef delete_hero(hero_id: int, session: SessionDep):\n    hero = session.get(Hero, hero_id)\n    if not hero:\n        raise HTTPException(status_code=404, detail=\"Hero not found\")\n    session.delete(hero)\n    session.commit()\n    return {\"ok\": True}\n```\n\nThis setup allows you to connect your FastAPI application to a SQL database and perform basic CRUD operations using SQLModel [1][3].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "SQLModel"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "This setup allows you to connect your FastAPI application to a SQL database and perform basic CRUD operations using SQLModel .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/sql-databases.md",
+          "heading": "SQL (Relational) Databases",
+          "supported": true
+        },
+        {
+          "claim": "This setup allows you to connect your FastAPI application to a SQL database and perform basic CRUD operations using SQLModel .",
+          "citation": 3,
+          "source": "docs/en/docs/tutorial/sql-databases.md",
+          "heading": "Create the App with a Single Model",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I let clients upload a file in FastAPI?",
+      "type": "answerable",
+      "answer": "To allow clients to upload a file in FastAPI, you can define a route that accepts file uploads using the `File()` class from `fastapi`. Here's a simple example of how you can implement this:\n\n```python\nfrom typing import Annotated\n\nfrom fastapi import FastAPI, File, UploadFile\n\napp = FastAPI()\n\n@app.post(\"/uploadfile/\")\nasync def create_upload_file(file: UploadFile):\n    return {\"filename\": file.filename}\n```\n\nIn this example, the `/uploadfile/` route accepts an uploaded file and returns the filename. Clients can send their files using a form or any HTTP client that supports file uploads.\n\nYou can also create an HTML form for file uploads like this:\n\n```python\n@app.get(\"/\")\nasync def main():\n    content = \"\"\"\n<body>\n<form action=\"/uploadfile/\" enctype=\"multipart/form-data\" method=\"post\">\n<input name=\"file\" type=\"file\">\n<input type=\"submit\">\n</form>\n</body>\n    \"\"\"\n    return HTMLResponse(content=content)\n```\n\nThis form allows clients to select a file and submit it to the `/uploadfile/` endpoint [1][2].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "UploadFile",
+          "File"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 1.0
+      },
+      "verifications": [
+        {
+          "claim": "This form allows clients to select a file and submit it to the `/uploadfile/` endpoint .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/request-files.md",
+          "heading": "Multiple File Uploads",
+          "supported": true
+        },
+        {
+          "claim": "This form allows clients to select a file and submit it to the `/uploadfile/` endpoint .",
+          "citation": 2,
+          "source": "docs/en/docs/tutorial/request-files.md",
+          "heading": "Import `File`",
+          "supported": true
+        }
+      ]
+    },
+    {
+      "question": "How do I add custom middleware to a FastAPI app?",
+      "type": "answerable",
+      "answer": "To add custom middleware to a FastAPI app, you use the `@app.middleware(\"http\")` decorator on top of an asynchronous function. This function must take two parameters: `request` and `call_next`. Here's an example that adds a custom header to the response indicating the processing time:\n\n```python\nimport time\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware(\"http\")\nasync def add_process_time_header(request: Request, call_next):\n    start_time = time.perf_counter()\n    response = await call_next(request)\n    process_time = time.perf_counter() - start_time\n    response.headers[\"X-Process-Time\"] = str(process_time)\n    return response\n```\n\nIn this example, the middleware calculates the time taken to process the request and adds it to the response headers as `X-Process-Time` [1][2].",
+      "score": {
+        "correctness": 1.0,
+        "facts_found": [
+          "middleware"
+        ],
+        "facts_missing": [],
+        "citation_accuracy": 1.0,
+        "citation_coverage": 0.5
+      },
+      "verifications": [
+        {
+          "claim": "In this example, the middleware calculates the time taken to process the request and adds it to the response headers as `X-Process-Time` .",
+          "citation": 1,
+          "source": "docs/en/docs/tutorial/middleware.md",
+          "heading": "Create a middleware",
+          "supported": true
+        },
+        {
+          "claim": "In this example, the middleware calculates the time taken to process the request and adds it to the response headers as `X-Process-Time` .",
+          "citation": 2,
+          "source": "docs/en/docs/tutorial/middleware.md",
+          "heading": "Middleware",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "question": "How do I deploy FastAPI to Kubernetes with a Helm chart?",
+      "type": "no_answer",
+      "answer": "I don't have enough information in the docs to answer this.",
+      "score": {
+        "correctly_declined": true
+      },
+      "verifications": []
+    },
+    {
+      "question": "How do I add a custom OpenAPI webhook to a FastAPI app?",
+      "type": "no_answer",
+      "answer": "I don't have enough information in the docs to answer this.",
+      "score": {
+        "correctly_declined": true
+      },
+      "verifications": []
+    },
+    {
+      "question": "How do I create a WebSocket endpoint in FastAPI for real-time communication?",
+      "type": "no_answer",
+      "answer": "I don't have enough information in the docs to answer this.",
+      "score": {
+        "correctly_declined": true
+      },
+      "verifications": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+chroma_db/
+.Rhistory
+data/raw/
+data/chunks.json
+Chatgpt_interview

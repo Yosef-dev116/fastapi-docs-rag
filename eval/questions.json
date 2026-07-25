@@ -1,0 +1,110 @@
+[
+  {
+    "question": "How do I add a background task in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/background-tasks.md",
+    "expected_facts": ["BackgroundTasks", "add_task"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I declare a path parameter with a type in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/path-params.md",
+    "expected_facts": ["path parameter", "int"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I add extra validation to a query parameter, like a max length?",
+    "expected_source": "docs/en/docs/tutorial/query-params-str-validations.md",
+    "expected_facts": ["Query", "max_length"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I declare a request body using a Pydantic model in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/body.md",
+    "expected_facts": ["BaseModel"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I set a custom HTTP status code for a response in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/response-status-code.md",
+    "expected_facts": ["status_code"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I raise a custom HTTP error with a specific status code in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/handling-errors.md",
+    "expected_facts": ["HTTPException"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I run cleanup code after a request finishes using a dependency?",
+    "expected_source": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md",
+    "expected_facts": ["yield"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I secure an endpoint with OAuth2 and JWT tokens in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+    "expected_facts": ["JWT", "OAuth2"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I read a cookie value in a FastAPI path operation?",
+    "expected_source": "docs/en/docs/tutorial/cookie-params.md",
+    "expected_facts": ["Cookie"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I read a custom request header in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/header-params.md",
+    "expected_facts": ["Header"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I enable CORS so a frontend on a different origin can call my FastAPI backend?",
+    "expected_source": "docs/en/docs/tutorial/cors.md",
+    "expected_facts": ["CORS", "origin"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I write automated tests for a FastAPI application?",
+    "expected_source": "docs/en/docs/tutorial/testing.md",
+    "expected_facts": ["TestClient"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I connect a FastAPI app to a SQL database?",
+    "expected_source": "docs/en/docs/tutorial/sql-databases.md",
+    "expected_facts": ["SQLModel"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I let clients upload a file in FastAPI?",
+    "expected_source": "docs/en/docs/tutorial/request-files.md",
+    "expected_facts": ["UploadFile", "File"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I add custom middleware to a FastAPI app?",
+    "expected_source": "docs/en/docs/tutorial/middleware.md",
+    "expected_facts": ["middleware"],
+    "type": "answerable"
+  },
+  {
+    "question": "How do I deploy FastAPI to Kubernetes with a Helm chart?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "How do I add a custom OpenAPI webhook to a FastAPI app?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "How do I create a WebSocket endpoint in FastAPI for real-time communication?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  }
+]
