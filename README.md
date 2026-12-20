@@ -62,12 +62,51 @@ while confirming the specific section did. It's a good example of the
 verification step doing real work rather than rubber-stamping the first
 model's citations.
 
+## Architecture and trade-offs
+
+Hybrid search (embeddings plus BM25, fused with reciprocal rank fusion at k=60)
+instead of embeddings alone. Tutorial pages are full of exact names, and BM25
+catches those. A cross-encoder reranker was cut for the weekend scope.
+
+The committed Chroma database stays. See below.
+
+## Why the database is in git
+
+`data/chroma_db` is committed, including `chroma.sqlite3` and the HNSW index.
+The Streamlit page does not open it on load. The first question calls
+`verify_answer`, which calls `retrieval._ensure_loaded()`, and that opens
+`data/chroma_db` with collection `fastapi_docs`.
+
+Streamlit Cloud runs `streamlit run src/app.py`. It does not run `src/embed.py`.
+Deleting the database would make the live demo fail on the first question.
+Rebuild it locally, when the corpus changes, with `python src/ingest.py` and
+then `python src/embed.py`.
+
+## Known limits
+
+- The corpus is the FastAPI tutorial, not the whole documentation site.
+- The published eval is 18 questions (15 answerable, 3 out of corpus).
+- Faithfulness on that set is 86%. Correctness and citation accuracy are 100%.
+- There is no reranker.
+- CI tests reciprocal rank fusion, BM25 ranking, and citation parsing. It does
+  not run `eval/run_eval.py`, which needs live model keys.
+
 ## Tech stack
 
 Python 3.13, OpenAI (`text-embedding-3-small` + `gpt-4o-mini`), ChromaDB,
 `rank_bm25`, Streamlit.
 
 ## Setup
+
+macOS and Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Windows:
 
 ```
 py -m venv .venv
@@ -76,6 +115,15 @@ pip install -r requirements.txt
 ```
 
 Copy `.env.example` to `.env` and add your `OPENAI_API_KEY`.
+
+Tests, with no model call:
+
+```bash
+pip install pytest ruff
+export OPENAI_API_KEY=not-a-real-key
+pytest
+ruff check src tests
+```
 
 ## Running it
 
