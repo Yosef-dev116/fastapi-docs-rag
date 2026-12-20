@@ -9,3 +9,5 @@ Chatgpt_interview
 INTERVIEW_PREP.md
 PROGRESS.md
 WHAT_WE_DID_SO_FAR.md
+eval/latest_results.json
+eval/query_embeddings.json

@@ -11,7 +11,7 @@ from openai import OpenAI
 
 sys.path.insert(0, str(Path(__file__).parent))
 from generate import answer_question
-from retrieval import top_dense_relevance
+from retrieval import ANSWER_TOP_K, top_dense_relevance
 
 load_dotenv()
 
@@ -56,7 +56,7 @@ def verify_claim(claim: str, chunk_content: str, client: OpenAI) -> bool:
     return response.choices[0].message.content.strip().upper().startswith("SUPPORTED")
 
 
-def verify_answer(question: str, top_k: int = 6) -> dict:
+def verify_answer(question: str, top_k: int = ANSWER_TOP_K) -> dict:
     result = answer_question(question, top_k=top_k)
     answer, chunks = result["answer"], result["chunks"]
 

@@ -7,20 +7,20 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 sys.path.insert(0, str(Path(__file__).parent))
-from retrieval import hybrid_search
+from retrieval import ANSWER_TOP_K, hybrid_search
 
 load_dotenv()
 
 GENERATION_MODEL = "gpt-4o-mini"
+REFUSAL_TEMPLATE = "I don't have enough information in the docs to answer this"
 
-SYSTEM_PROMPT = """You are a documentation assistant answering questions about FastAPI \
+SYSTEM_PROMPT = f"""You are a documentation assistant answering questions about FastAPI \
 using only the numbered context blocks provided below.
 
 Rules:
 - Every factual claim in your answer must end with a citation like [1] or [2] pointing to \
 the context block that supports it.
-- If the answer isn't covered by the context, say "I don't have enough information in the \
-docs to answer this" instead of guessing.
+- If the answer isn't covered by the context, say "{REFUSAL_TEMPLATE}" instead of guessing.
 - Prefer including relevant code from the context blocks when it directly answers the question.
 """
 
@@ -34,7 +34,7 @@ def format_context(chunks: list[dict]) -> str:
     return "\n\n".join(blocks)
 
 
-def answer_question(question: str, top_k: int = 6) -> dict:
+def answer_question(question: str, top_k: int = ANSWER_TOP_K) -> dict:
     chunks = hybrid_search(question, top_k=top_k)
     context = format_context(chunks)
 

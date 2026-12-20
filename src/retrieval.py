@@ -3,51 +3,67 @@
 import json
 from pathlib import Path
 
-import chromadb
-from dotenv import load_dotenv
-from openai import OpenAI
 from rank_bm25 import BM25Okapi
-
-load_dotenv()
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 CHUNKS_PATH = DATA_DIR / "chunks.json"
 CHROMA_DIR = DATA_DIR / "chroma_db"
 COLLECTION_NAME = "fastapi_docs"
 EMBEDDING_MODEL = "text-embedding-3-small"
+ANSWER_TOP_K = 6
 
-_openai = OpenAI()
+_openai = None
 _chunks: list[dict] | None = None
 _collection = None
 _bm25: BM25Okapi | None = None
 
 
 def _ensure_loaded():
-    """Lazy-load chunks, the Chroma collection, and the BM25 index once per process."""
-    global _chunks, _collection, _bm25
+    """Load chunks and the BM25 index without initializing dense retrieval."""
+    global _chunks, _bm25
     if _chunks is not None:
         return
 
-    _chunks = json.loads(CHUNKS_PATH.read_text(encoding="utf-8"))
+    chunks = json.loads(CHUNKS_PATH.read_text(encoding="utf-8"))
+    _bm25 = BM25Okapi([c["content"].lower().split() for c in chunks])
+    _chunks = chunks
 
-    chroma_client = chromadb.PersistentClient(path=str(CHROMA_DIR))
-    _collection = chroma_client.get_collection(COLLECTION_NAME)
 
-    tokenized_corpus = [c["content"].lower().split() for c in _chunks]
-    _bm25 = BM25Okapi(tokenized_corpus)
+def _get_collection():
+    global _collection
+    if _collection is None:
+        import chromadb
+        from chromadb.config import Settings
+
+        chroma_client = chromadb.PersistentClient(
+            path=str(CHROMA_DIR), settings=Settings(anonymized_telemetry=False)
+        )
+        _collection = chroma_client.get_collection(COLLECTION_NAME, embedding_function=None)
+    return _collection
 
 
 def _embed_query(query: str) -> list[float]:
+    global _openai
+    if _openai is None:
+        from dotenv import load_dotenv
+        from openai import OpenAI
+
+        load_dotenv()
+        _openai = OpenAI()
+
     response = _openai.embeddings.create(model=EMBEDDING_MODEL, input=[query])
     return response.data[0].embedding
 
 
+def dense_search_by_embedding(embedding: list[float], top_k: int = 10) -> list[str]:
+    """Rank chunk IDs with a supplied vector, without embedding the query."""
+    results = _get_collection().query(query_embeddings=[embedding], n_results=top_k)
+    return results["ids"][0]
+
+
 def dense_search(query: str, top_k: int = 10) -> list[str]:
     """Chunk ids ranked by cosine similarity between query and chunk embeddings."""
-    _ensure_loaded()
-    query_embedding = _embed_query(query)
-    results = _collection.query(query_embeddings=[query_embedding], n_results=top_k)
-    return results["ids"][0]
+    return dense_search_by_embedding(_embed_query(query), top_k=top_k)
 
 
 def sparse_search(query: str, top_k: int = 10) -> list[str]:
@@ -79,17 +95,21 @@ def top_dense_relevance(query: str) -> float:
     Collection is configured with hnsw:space=cosine, so Chroma's returned "distance" is
     cosine distance (0=identical, 2=opposite); similarity = 1 - distance.
     """
-    _ensure_loaded()
     query_embedding = _embed_query(query)
-    results = _collection.query(query_embeddings=[query_embedding], n_results=1)
+    results = _get_collection().query(query_embeddings=[query_embedding], n_results=1)
     distance = results["distances"][0][0]
     return 1.0 - distance
 
 
-def hybrid_search(query: str, top_k: int = 10) -> list[dict]:
-    """Run dense + sparse search, fuse with RRF, return the fused top_k chunks (full content + metadata)."""
+def hybrid_search(
+    query: str, top_k: int = 10, *, query_embedding: list[float] | None = None
+) -> list[dict]:
+    """Fuse dense and sparse candidates, using a cached vector when supplied."""
     _ensure_loaded()
-    dense_ids = dense_search(query, top_k=top_k)
+    if query_embedding is None:
+        dense_ids = dense_search(query, top_k=top_k)
+    else:
+        dense_ids = dense_search_by_embedding(query_embedding, top_k=top_k)
     sparse_ids = sparse_search(query, top_k=top_k)
     fused_ids = reciprocal_rank_fusion([dense_ids, sparse_ids])[:top_k]
 
