@@ -151,13 +151,15 @@ python eval/run_retrieval_eval.py
 
 CI runs this on every push and pull request. BM25 needs only the committed
 chunks and incurs no API cost. The 45 answerable questions contribute equally.
-Hit@5 is the share with at least one expected section in the top five chunks.
-Recall@5 averages the fraction of expected sections found in those five chunks,
-counting each section once. MRR averages the reciprocal rank of the first
-expected section over the returned ranking. Refusals are scored in Tier 2.
+Hit@5 is the share with at least one relevant section in the top five chunks.
+Recall@5 averages the fraction of retrieval requirements covered by those chunks.
+Facts with the same set of supporting sections share one requirement. Any
+section in that set can satisfy it, and one section can cover multiple requirements.
+MRR averages the reciprocal rank of the first relevant section over the
+returned ranking. Refusals are scored in Tier 2.
 
-The initial BM25 scores are **0.600000 Hit@5** (27/45), **0.555556 Recall@5**,
-and **0.441308 MRR**. CI requires **0.56 Hit@5** and **0.42 MRR**.
+With this scoring, BM25 reaches **0.622222 Hit@5** (28/45), **0.581481 Recall@5**,
+and **0.448640 MRR**. CI requires **0.56 Hit@5** and **0.42 MRR**.
 
 To also measure hybrid RRF, supply a local JSON object mapping each exact
 answerable question to its precomputed `text-embedding-3-small` query vector
@@ -194,8 +196,8 @@ compares correctness, faithfulness, citation accuracy, and refusal accuracy
 with the [historical 18-question baseline](eval/results.json). Correctness
 checks for expected facts. Faithfulness averages the share of independently
 verified citations for each answerable question, with zero credit for uncited
-answers. Citation accuracy counts the share of required facts covered by the
-cited sections. A fact earns credit once if any of its labeled sections is cited.
+answers. Citation accuracy counts the share of required facts stated in a claim
+that cites a labeled supporting section and passes the verifier.
 Refusal accuracy checks whether the whole answer matches the refusal template
 after normalizing case, whitespace, and punctuation.
 

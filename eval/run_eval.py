@@ -30,19 +30,32 @@ METRICS = {
 }
 
 
+def matches_fact(text: str, fact: str, question: dict) -> bool:
+    patterns = question.get("expected_fact_patterns", {}).get(fact)
+    if not patterns:
+        return fact.casefold() in text.casefold()
+
+    normalized = " ".join(re.sub(r"[`*]", "", text.casefold()).replace("’", "'").split())
+    contradictions = question.get("contradicting_fact_patterns", {}).get(fact, ())
+    return any(re.search(pattern, normalized) for pattern in patterns) and not any(
+        re.search(pattern, normalized) for pattern in contradictions
+    )
+
+
 def score_answerable(question: dict, result: dict) -> dict:
-    answer = result["answer"].casefold()
-    normalized_answer = " ".join(answer.replace("`", "").replace("’", "'").split())
     facts = question["expected_facts"]
-    patterns = question.get("expected_fact_patterns", {})
-    facts_found = [
-        fact for fact in facts
-        if (any(re.search(pattern, normalized_answer) for pattern in patterns[fact])
-            if fact in patterns else fact.casefold() in answer)
-    ]
+    facts_found = [fact for fact in facts if matches_fact(result["answer"], fact, question)]
     sections_by_fact = citation_sections_by_fact(question)
-    cited = {section_key(entry) for entry in result["verifications"]}
-    cited_facts = sum(bool(cited & sections) for sections in sections_by_fact.values())
+    supported_claims = [
+        (section_key(entry), entry["claim"])
+        for entry in result["verifications"]
+        if entry["supported"] is True
+    ]
+    cited_facts = sum(
+        any(section in sections_by_fact[fact] and matches_fact(claim, fact, question)
+            for section, claim in supported_claims)
+        for fact in facts_found
+    )
 
     return {
         "correctness": len(facts_found) / len(facts),

@@ -3,10 +3,10 @@ import json
 import pytest
 
 import retrieval
-from eval_dataset import QUESTIONS_PATH
+from eval_dataset import QUESTIONS_PATH, section_key
 from generate import REFUSAL_TEMPLATE
 from run_eval import METRICS, compare_to_baseline, score_answerable, score_no_answer
-from run_retrieval_eval import rank_hybrid, score_ranking
+from run_retrieval_eval import evaluate, rank_hybrid, score_ranking
 
 
 def test_retrieval_scores_distinct_sections_within_five_chunk_slots():
@@ -14,8 +14,10 @@ def test_retrieval_scores_distinct_sections_within_five_chunk_slots():
     second = ("tutorial/b.md", "Setup")
     ranking = [first] * 5 + [second]
 
-    assert score_ranking(ranking, {first, second}) == (1, 0.5, 1.0)
-    assert score_ranking(ranking, {second}) == (0, 0.0, 1 / 6)
+    first_only = frozenset({first})
+    second_only = frozenset({second})
+    assert score_ranking(ranking, {first_only, second_only}) == (1, 0.5, 1.0)
+    assert score_ranking(ranking, {second_only}) == (0, 0.0, 1 / 6)
 
 
 def test_hybrid_benchmark_excludes_a_chunk_ranked_seventh_in_both_lists(monkeypatch):
@@ -53,6 +55,19 @@ def questions():
     return json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
 
 
+@pytest.mark.parametrize(("start", "heading", "recall"), [
+    ("How do I add extra validation", "Add `Query` to `Annotated` in the `q` parameter", 1.0),
+    ("How can I prevent a partial PATCH", "Partial updates with `PATCH`", 1.0),
+    ("How can I prevent a partial PATCH", "Using the `jsonable_encoder`", 0.5),
+])
+def test_retrieval_credits_equivalent_sections(questions, start, heading, recall):
+    question = next(row for row in questions if row["question"].startswith(start))
+    sections = question["expected_sections"] + question.get("additional_citation_sections", [])
+    relevant = next(section for section in sections if section["heading"] == heading)
+    ranking = {"chunk-1": section_key(relevant)}
+    assert evaluate("Test", [question], ranking, lambda _: ["chunk-1"]) == (1.0, recall, 1.0)
+
+
 @pytest.mark.parametrize(("start", "heading", "credit"), [
     ("How do I add extra validation", "Add `Query` to `Annotated` in the `q` parameter", 1.0),
     ("How can I prevent a partial PATCH", "Partial updates with `PATCH`", 1.0),
@@ -62,15 +77,36 @@ def test_citation_credit_for_sufficient_sections(questions, start, heading, cred
     question = next(row for row in questions if row["question"].startswith(start))
     candidates = question["expected_sections"] + question.get("additional_citation_sections", [])
     relevant = next(section for section in candidates if section["heading"] == heading)
-    same_page_wrong_heading = relevant | {"heading": "Introduction"}
+    claim = " ".join(question["expected_facts"])
+    verification = relevant | {"claim": claim, "supported": True}
+    same_page_wrong_heading = verification | {"heading": "Introduction"}
     answer = {
-        "answer": " ".join(question["expected_facts"]),
+        "answer": claim,
         "citation_coverage": 1.0,
-        "verifications": [same_page_wrong_heading, relevant, relevant],
+        "verifications": [same_page_wrong_heading, verification, verification],
     }
 
     assert score_answerable(question, answer)["citation_accuracy"] == pytest.approx(credit)
     answer["verifications"] = [same_page_wrong_heading]
+    assert score_answerable(question, answer)["citation_accuracy"] == 0
+
+
+def test_citation_credit_requires_verifier_support_for_the_fact(questions):
+    question = next(row for row in questions if row["question"].startswith("How can I prevent a partial PATCH"))
+    patch_section = question["expected_sections"][0]
+    update_claim = "Use model_dump(exclude_unset=True) and model_copy to apply the changes."
+    encoding_claim = "Use jsonable_encoder to produce JSON-compatible data."
+    answer = {
+        "answer": f"{update_claim} [1]\n\n{encoding_claim} [1]",
+        "citation_coverage": 0.5,
+        "verifications": [
+            patch_section | {"claim": update_claim, "supported": True},
+            patch_section | {"claim": encoding_claim, "supported": False},
+        ],
+    }
+
+    assert score_answerable(question, answer)["citation_accuracy"] == pytest.approx(2 / 3)
+    answer["verifications"] = answer["verifications"][1:]
     assert score_answerable(question, answer)["citation_accuracy"] == 0
 
 
@@ -85,12 +121,28 @@ def test_refusal_requires_the_complete_template_and_no_other_content(answer, cor
 
 @pytest.mark.parametrize(("answer", "correctness"), [
     ("`raw_data` sends data without JSON encoding. `data` and `raw_data` are mutually exclusive.", 1.0),
+    ("With **raw_data**, the payload goes out verbatim. Supply exactly one of "
+     "`data` or `raw_data` per event.", 1.0),
+    ("`raw_data` does not bypass JSON encoding, and `data` and `raw_data` are not mutually exclusive.", 0.0),
     ("`raw_data` is JSON-encoded. You can use both `data` and `raw_data` on one event.", 0.0),
     ("`raw_data` bypasses JSON encoding. You can use both `data` and `raw_data`.", 0.5),
     ("`raw_data` is JSON-encoded. You cannot set both `data` and `raw_data`.", 0.5),
 ])
 def test_sse_answer_must_express_both_facts(questions, answer, correctness):
     question = next(row for row in questions if row["question"].startswith("What does ServerSentEvent"))
+    result = {"answer": answer, "citation_coverage": None, "verifications": []}
+    assert score_answerable(question, result)["correctness"] == correctness
+
+
+@pytest.mark.parametrize(("answer", "correctness"), [
+    ("Use `Path(ge=1)`.", 1.0),
+    ("Use `Path(gt=0)` for an integer ID.", 1.0),
+    ("Require the ID to be at least 1.", 1.0),
+    ("Use Path(gt=1) to require an integer ID strictly greater than 1", 0.0),
+    ("Use `Path(ge=10)`.", 0.0),
+])
+def test_path_answer_requires_an_inclusive_boundary_of_one(questions, answer, correctness):
+    question = next(row for row in questions if row["question"].startswith("How do I use Path(ge=1)"))
     result = {"answer": answer, "citation_coverage": None, "verifications": []}
     assert score_answerable(question, result)["correctness"] == correctness
 

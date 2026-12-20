@@ -318,13 +318,34 @@
       "raw_data bypasses JSON encoding": [
         "\\braw_data (?:parameter )?(?:(?:bypasses|skips|avoids) (?:the )?json encoding|(?:is|will be|gets) (?:sent )?(?:without json encoding|not json[- ]encoded))\\b",
         "\\braw_data (?:sends|transmits|outputs|lets you send) (?:the )?(?:data|payload|value|content|(?:raw |preformatted )?text) (?:as[- ]is,? )?without (?:any )?json encoding\\b",
-        "\\b(?:use|using|set|setting) raw_data (?:instead of data )?(?:to send (?:the )?(?:data|payload|content|text) )?(?:without|to bypass|to skip) json encoding\\b"
+        "\\b(?:use|using|set|setting) raw_data (?:instead of data )?(?:to send (?:the )?(?:data|payload|content|text) )?(?:without|to bypass|to skip) json encoding\\b",
+        "\\b(?:with|using) raw_data,? (?:the )?(?:payload|value|content|text|data) (?:is (?:sent|emitted|passed)|goes(?: out)?) (?:as[- ]is|unchanged|verbatim|without (?:any )?json (?:encoding|seriali[sz]ation))\\b",
+        "\\braw_data (?:sends|emits|passes|transmits) (?:the )?(?:payload|value|content|text|data) (?:as[- ]is|unchanged|verbatim|without (?:any )?json seriali[sz]ation)\\b",
+        "\\b(?:the )?(?:payload|value|content|text|data) (?:is (?:sent|emitted|passed)|goes(?: out)?) (?:as[- ]is|unchanged|verbatim|without (?:any )?json (?:encoding|seriali[sz]ation)) (?:with|when (?:using|you use)) raw_data\\b",
+        "\\braw_data (?:does not|doesn't) (?:apply json (?:encoding|seriali[sz]ation)|json[- ]encode|seriali[sz]e (?:the )?(?:payload|value|data) (?:to|as) json)\\b",
+        "\\b(?:use|using) raw_data(?: if you (?:need|want))? to send (?:the )?(?:payload|value|data|content|text) without (?:json (?:encoding|seriali[sz]ation)|(?:encoding|seriali[sz]ing) it (?:as|to) json)\\b"
       ],
       "data and raw_data are mutually exclusive": [
         "\\b(?:data and raw_data|raw_data and data) (?:are mutually exclusive|(?:cannot|can not|can't) be (?:used|set|provided) (?:together|at the same time|simultaneously))\\b",
         "\\b(?:cannot|can not|can't|must not) (?:also )?(?:use|set|provide|specify|pass) (?:both (?:data and raw_data|raw_data and data)|(?:data (?:with|alongside) raw_data|raw_data (?:with|alongside) data))\\b",
         "\\b(?:either|only one of) (?:data or raw_data|raw_data or data|data and raw_data|raw_data and data)(?:,? (?:but )?not both| (?:can|may|must) be (?:used|set|provided))\\b",
-        "\\bif you (?:set|use|provide) (?:raw_data,? you (?:cannot|can not|can't|must not) (?:also )?(?:set|use|provide) data|data,? you (?:cannot|can not|can't|must not) (?:also )?(?:set|use|provide) raw_data)\\b"
+        "\\bif you (?:set|use|provide) (?:raw_data,? you (?:cannot|can not|can't|must not) (?:also )?(?:set|use|provide) data|data,? you (?:cannot|can not|can't|must not) (?:also )?(?:set|use|provide) raw_data)\\b",
+        "\\b(?:use|set|provide|pass|supply|choose|pick) (?:exactly one of|at most one of|only one of|one of) (?:data or raw_data|raw_data or data|data and raw_data|raw_data and data)\\b",
+        "\\b(?:use|set|provide|pass|supply|choose|pick) (?:either )?(?:data or raw_data|raw_data or data),? (?:but|just) not both\\b",
+        "\\b(?:you )?(?:can only|may only|must) (?:use|set|provide|pass|supply|choose|pick) (?:one of )?(?:data or raw_data|raw_data or data|either data or raw_data|either raw_data or data)\\b",
+        "\\b(?:data or raw_data|raw_data or data) (?:on|for) (?:an? |each |the same )?event,? but not both\\b"
+      ]
+    },
+    "contradicting_fact_patterns": {
+      "raw_data bypasses JSON encoding": [
+        "\\braw_data (?:does not|doesn't|cannot|can't) (?:bypass|skip|avoid) (?:the )?json (?:encoding|seriali[sz]ation)\\b",
+        "\\braw_data (?:still (?:uses|applies)|requires) json (?:encoding|seriali[sz]ation)\\b",
+        "\\braw_data (?:is|gets) (?:still )?json[- ]encoded\\b"
+      ],
+      "data and raw_data are mutually exclusive": [
+        "\\b(?:data and raw_data|raw_data and data) (?:are not|aren't) mutually exclusive\\b",
+        "\\b(?:data and raw_data|raw_data and data) can (?:both )?be (?:used|set|provided) (?:together|at the same time|simultaneously)\\b",
+        "\\b(?:can|may) (?:use|set|provide|pass|supply) both (?:data and raw_data|raw_data and data)\\b"
       ]
     }
   },
@@ -332,13 +353,22 @@
     "question": "How do I use Path(ge=1) to enforce an inclusive lower bound for an integer ID?",
     "type": "answerable",
     "category": "exact",
-    "expected_facts": ["Path", "ge"],
+    "expected_facts": ["inclusive lower bound of 1 for an integer ID"],
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/path-params-numeric-validations.md",
         "heading": "Number validations: greater than or equal"
       }
-    ]
+    ],
+    "expected_fact_patterns": {
+      "inclusive lower bound of 1 for an integer ID": [
+        "\\bpath\\s*\\([^()\\n]*\\b(?:ge\\s*=\\s*1|gt\\s*=\\s*0)(?=\\s*(?:,|\\)))",
+        "(?:\\b(?:item_)?id\\s*)?(?:>=|≥)\\s*1(?!\\d|\\.\\d)",
+        "\\b(?:at least|greater than or equal to|no less than)\\s+(?:1(?!\\d|\\.\\d)|one\\b)",
+        "\\b(?:inclusive lower bound (?:of|at)|minimum(?: allowed)? (?:value (?:of|is)|of|is))\\s+(?:1(?!\\d|\\.\\d)|one\\b)",
+        "\\b(?:1(?!\\d|\\.\\d)|one\\b)\\s+or\\s+(?:greater|higher|more)\\b"
+      ]
+    }
   },
   {
     "question": "How do I use app.exception_handler to replace the default RequestValidationError response?",

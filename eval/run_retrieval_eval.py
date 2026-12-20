@@ -8,7 +8,13 @@ from collections.abc import Callable
 from pathlib import Path
 from statistics import mean
 
-from eval_dataset import QUESTIONS_PATH, Section, load_questions, section_key
+from eval_dataset import (
+    QUESTIONS_PATH,
+    Section,
+    citation_sections_by_fact,
+    load_questions,
+    section_key,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from retrieval import (
@@ -26,12 +32,18 @@ MIN_HIT_AT_5 = 0.56
 MIN_MRR = 0.42
 
 
-def score_ranking(ranked_sections: list[Section], expected: set[Section]) -> tuple[int, float, float]:
-    # Duplicate chunks from one section occupy retrieval slots but only earn credit once.
-    found = expected.intersection(ranked_sections[:TOP_K])
-    first_rank = next((rank for rank, section in enumerate(ranked_sections, 1)
-                       if section in expected), None)
-    return int(bool(found)), len(found) / len(expected), 1 / first_rank if first_rank else 0.0
+def score_ranking(
+    ranked_sections: list[Section], requirements: set[frozenset[Section]]
+) -> tuple[int, float, float]:
+    # Equivalent sections satisfy the same requirement. Chunk positions still count as ranked.
+    top_sections = set(ranked_sections[:TOP_K])
+    found = sum(not alternatives.isdisjoint(top_sections) for alternatives in requirements)
+    relevant = set().union(*requirements)
+    first_rank = next(
+        (rank for rank, section in enumerate(ranked_sections, 1) if section in relevant),
+        None,
+    )
+    return int(bool(found)), found / len(requirements), 1 / first_rank if first_rank else 0.0
 
 
 def evaluate(
@@ -43,9 +55,11 @@ def evaluate(
     scores = []
     misses = []
     for row in questions:
-        expected = {section_key(entry) for entry in row["expected_sections"]}
+        requirements = {
+            frozenset(sections) for sections in citation_sections_by_fact(row).values()
+        }
         ranked_sections = [chunk_sections[chunk_id] for chunk_id in rank(row["question"])]
-        score = score_ranking(ranked_sections, expected)
+        score = score_ranking(ranked_sections, requirements)
         scores.append(score)
         if not score[0]:
             misses.append(row["question"])
