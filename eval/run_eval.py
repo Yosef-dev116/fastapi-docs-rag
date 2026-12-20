@@ -67,7 +67,7 @@ def score_answerable(question: dict, result: dict) -> dict:
 
 
 def refusal_words(text: str) -> list[str]:
-    return re.findall(r"\w+", text.casefold().replace("'", "").replace("’", ""))
+    return re.findall(r"[^\W_]+", text.casefold().replace("'", "").replace("’", ""))
 
 
 def score_no_answer(result: dict) -> dict:

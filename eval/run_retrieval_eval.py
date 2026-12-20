@@ -76,6 +76,8 @@ def evaluate(
 
 def load_query_embeddings(path: Path, questions: list[dict]) -> dict[str, list[float]]:
     embeddings = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(embeddings, dict):
+        raise ValueError("The query embedding cache must be a JSON object keyed by question.")
     for row in questions:
         question = row["question"]
         vector = embeddings.get(question)
@@ -119,7 +121,10 @@ def main() -> int:
     if embeddings_path is not None:
         if not (CHROMA_DIR / "chroma.sqlite3").is_file():
             parser.error(f"Hybrid evaluation needs the local Chroma index at {CHROMA_DIR}.")
-        embeddings = load_query_embeddings(embeddings_path, questions)
+        try:
+            embeddings = load_query_embeddings(embeddings_path, questions)
+        except (OSError, ValueError) as exc:
+            parser.error(f"Could not load query embeddings from {embeddings_path}: {exc}")
 
         evaluate(
             "Hybrid RRF", questions, chunk_sections,

@@ -6,7 +6,7 @@ import retrieval
 from eval_dataset import QUESTIONS_PATH, section_key
 from generate import REFUSAL_TEMPLATE
 from run_eval import METRICS, compare_to_baseline, score_answerable, score_no_answer
-from run_retrieval_eval import evaluate, rank_hybrid, score_ranking
+from run_retrieval_eval import evaluate, load_query_embeddings, rank_hybrid, score_ranking
 
 
 def test_retrieval_scores_distinct_sections_within_five_chunk_slots():
@@ -48,6 +48,13 @@ def test_hybrid_benchmark_excludes_a_chunk_ranked_seventh_in_both_lists(monkeypa
     ranked = rank_hybrid("cached question", vector)
     assert shared_seventh not in ranked
     assert ranked == [chunk for pair in zip(dense[:3], sparse[:3]) for chunk in pair]
+
+
+def test_query_embedding_cache_requires_an_object(tmp_path):
+    cache = tmp_path / "query_embeddings.json"
+    cache.write_text("[]")
+    with pytest.raises(ValueError, match="JSON object keyed by question"):
+        load_query_embeddings(cache, [{"question": "q"}])
 
 
 @pytest.fixture(scope="module")
@@ -112,6 +119,7 @@ def test_citation_credit_requires_verifier_support_for_the_fact(questions):
 
 @pytest.mark.parametrize(("answer", "correct"), [
     ("  I don’t have enough information in the docs\n to answer this.  ", True),
+    (f"_{REFUSAL_TEMPLATE}._", True),
     (REFUSAL_TEMPLATE + ". Try deploying it with Helm.", False),
     (REFUSAL_TEMPLATE + " [1]", False),
 ])
@@ -125,6 +133,13 @@ def test_refusal_requires_the_complete_template_and_no_other_content(answer, cor
      "`data` or `raw_data` per event.", 1.0),
     ("`raw_data` does not bypass JSON encoding, and `data` and `raw_data` are not mutually exclusive.", 0.0),
     ("`raw_data` is JSON-encoded. You can use both `data` and `raw_data` on one event.", 0.0),
+    ("The raw_data payload is passed straight through, without serializing it to JSON. "
+     "Only one of data or raw_data may be supplied on an event.", 1.0),
+    ("There is no JSON serialization when you supply raw_data. "
+     "Set one parameter per event: data or raw_data.", 1.0),
+    ("The statement 'raw_data bypasses JSON encoding' is false. "
+     "It is false that data and raw_data are mutually exclusive.", 0.0),
+    ("Do not use raw_data to bypass JSON encoding. You can't use only one of data or raw_data.", 0.0),
     ("`raw_data` bypasses JSON encoding. You can use both `data` and `raw_data`.", 0.5),
     ("`raw_data` is JSON-encoded. You cannot set both `data` and `raw_data`.", 0.5),
 ])
@@ -140,9 +155,22 @@ def test_sse_answer_must_express_both_facts(questions, answer, correctness):
     ("Require the ID to be at least 1.", 1.0),
     ("Use Path(gt=1) to require an integer ID strictly greater than 1", 0.0),
     ("Use `Path(ge=10)`.", 0.0),
+    ("Do not use Path(ge=1); use Path(gt=1) instead.", 0.0),
+    ("Use Path(gt=1) for the ID and set limit >= 1.", 0.0),
+    ("Use Path(ge=1) for item_id. Path(gt=1) would exclude 1.", 1.0),
 ])
 def test_path_answer_requires_an_inclusive_boundary_of_one(questions, answer, correctness):
     question = next(row for row in questions if row["question"].startswith("How do I use Path(ge=1)"))
+    result = {"answer": answer, "citation_coverage": None, "verifications": []}
+    assert score_answerable(question, result)["correctness"] == correctness
+
+
+@pytest.mark.parametrize(("answer", "correctness"), [
+    ("It hides the query parameter from the generated OpenAPI schema.", 1.0),
+    ("Set include_in_schema=False to make this query parameter appear in OpenAPI.", 0.0),
+])
+def test_schema_exclusion_answer_requires_omitting_the_parameter(questions, answer, correctness):
+    question = next(row for row in questions if row["question"].startswith("What does Query(include_in_schema"))
     result = {"answer": answer, "citation_coverage": None, "verifications": []}
     assert score_answerable(question, result)["correctness"] == correctness
 
