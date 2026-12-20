@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 jobs:
@@ -16,8 +15,10 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt pytest ruff
       - name: Lint
-        run: ruff check src tests
+        run: ruff check src tests eval
       - name: Test
         run: pytest
         env:
           OPENAI_API_KEY: not-a-real-key
+      - name: Offline retrieval regression
+        run: python eval/run_retrieval_eval.py

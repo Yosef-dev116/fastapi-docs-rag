@@ -1,4 +1,4 @@
 import os
 
-# retrieval.py builds an OpenAI client at import. The tests never call it.
+# The tests never make OpenAI requests.
 os.environ.setdefault("OPENAI_API_KEY", "not-a-real-key")

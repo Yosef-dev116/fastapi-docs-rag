@@ -3,91 +3,181 @@
     "question": "How do I add a background task in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/background-tasks.md",
     "expected_facts": ["BackgroundTasks", "add_task"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/background-tasks.md",
+        "heading": "Add the background task"
+      }
+    ]
   },
   {
     "question": "How do I declare a path parameter with a type in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/path-params.md",
     "expected_facts": ["path parameter", "int"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/path-params.md",
+        "heading": "Path parameters with types"
+      }
+    ]
   },
   {
     "question": "How do I add extra validation to a query parameter, like a max length?",
     "expected_source": "docs/en/docs/tutorial/query-params-str-validations.md",
     "expected_facts": ["Query", "max_length"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+        "heading": "Additional validation"
+      }
+    ]
   },
   {
     "question": "How do I declare a request body using a Pydantic model in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/body.md",
     "expected_facts": ["BaseModel"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/body.md",
+        "heading": "Import Pydantic's `BaseModel`"
+      }
+    ]
   },
   {
     "question": "How do I set a custom HTTP status code for a response in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/response-status-code.md",
     "expected_facts": ["status_code"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/response-status-code.md",
+        "heading": "Response Status Code"
+      }
+    ]
   },
   {
     "question": "How do I raise a custom HTTP error with a specific status code in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/handling-errors.md",
     "expected_facts": ["HTTPException"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/handling-errors.md",
+        "heading": "Use `HTTPException`"
+      }
+    ]
   },
   {
     "question": "How do I run cleanup code after a request finishes using a dependency?",
     "expected_source": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md",
     "expected_facts": ["yield"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md",
+        "heading": "A dependency with `yield` and `try`"
+      }
+    ]
   },
   {
     "question": "How do I secure an endpoint with OAuth2 and JWT tokens in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
     "expected_facts": ["JWT", "OAuth2"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+        "heading": "Handle JWT tokens"
+      }
+    ]
   },
   {
     "question": "How do I read a cookie value in a FastAPI path operation?",
     "expected_source": "docs/en/docs/tutorial/cookie-params.md",
     "expected_facts": ["Cookie"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/cookie-params.md",
+        "heading": "Declare `Cookie` parameters"
+      }
+    ]
   },
   {
     "question": "How do I read a custom request header in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/header-params.md",
     "expected_facts": ["Header"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/header-params.md",
+        "heading": "Declare `Header` parameters"
+      }
+    ]
   },
   {
     "question": "How do I enable CORS so a frontend on a different origin can call my FastAPI backend?",
     "expected_source": "docs/en/docs/tutorial/cors.md",
     "expected_facts": ["CORS", "origin"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/cors.md",
+        "heading": "Use `CORSMiddleware`"
+      }
+    ]
   },
   {
     "question": "How do I write automated tests for a FastAPI application?",
     "expected_source": "docs/en/docs/tutorial/testing.md",
     "expected_facts": ["TestClient"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/testing.md",
+        "heading": "Using `TestClient`"
+      }
+    ]
   },
   {
     "question": "How do I connect a FastAPI app to a SQL database?",
     "expected_source": "docs/en/docs/tutorial/sql-databases.md",
     "expected_facts": ["SQLModel"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/sql-databases.md",
+        "heading": "Create the App with a Single Model"
+      }
+    ]
   },
   {
     "question": "How do I let clients upload a file in FastAPI?",
     "expected_source": "docs/en/docs/tutorial/request-files.md",
     "expected_facts": ["UploadFile", "File"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/request-files.md",
+        "heading": "File Parameters with `UploadFile`"
+      }
+    ]
   },
   {
     "question": "How do I add custom middleware to a FastAPI app?",
     "expected_source": "docs/en/docs/tutorial/middleware.md",
     "expected_facts": ["middleware"],
-    "type": "answerable"
+    "type": "answerable",
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/middleware.md",
+        "heading": "Create a middleware"
+      }
+    ]
   },
   {
     "question": "How do I deploy FastAPI to Kubernetes with a Helm chart?",
@@ -103,6 +193,442 @@
   },
   {
     "question": "How do I create a WebSocket endpoint in FastAPI for real-time communication?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "What does Query(include_in_schema=False) do?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["include_in_schema", "OpenAPI"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+        "heading": "Exclude parameters from OpenAPI"
+      }
+    ]
+  },
+  {
+    "question": "What JSON shape does Body(embed=True) expect for a single item parameter?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["embed=True", "item", "key"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/body-multiple-params.md",
+        "heading": "Embed a single body parameter"
+      }
+    ]
+  },
+  {
+    "question": "How do I use jsonable_encoder to prepare a Pydantic model containing a datetime for storage?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["jsonable_encoder", "dict", "ISO"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/encoder.md",
+        "heading": "Using the `jsonable_encoder`"
+      }
+    ]
+  },
+  {
+    "question": "What is the effect of Depends(use_cache=False) on a sub-dependency?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["use_cache=False", "request"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/dependencies/sub-dependencies.md",
+        "heading": "Using the same dependency multiple times"
+      }
+    ]
+  },
+  {
+    "question": "When does teardown run with Depends(scope=\"function\") on a dependency that yields?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["scope", "before", "response"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md",
+        "heading": "Early exit and `scope`"
+      }
+    ]
+  },
+  {
+    "question": "How do I mount StaticFiles at /static to serve a local directory?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["StaticFiles", "mount", "directory"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/static-files.md",
+        "heading": "Use `StaticFiles`"
+      }
+    ]
+  },
+  {
+    "question": "What does Header(convert_underscores=False) change for fields in a header parameter model?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["convert_underscores", "hyphen", "underscore"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/header-param-models.md",
+        "heading": "Disable Convert Underscores"
+      }
+    ]
+  },
+  {
+    "question": "What does ServerSentEvent(raw_data=...) send, and can I also set data on the same event?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["raw_data", "JSON"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/server-sent-events.md",
+        "heading": "Raw Data"
+      }
+    ]
+  },
+  {
+    "question": "How do I use Path(ge=1) to enforce an inclusive lower bound for an integer ID?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["Path", "ge"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/path-params-numeric-validations.md",
+        "heading": "Number validations: greater than or equal"
+      }
+    ]
+  },
+  {
+    "question": "How do I use app.exception_handler to replace the default RequestValidationError response?",
+    "type": "answerable",
+    "category": "exact",
+    "expected_facts": ["exception_handler", "RequestValidationError"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/handling-errors.md",
+        "heading": "Override the default exception handlers"
+      }
+    ]
+  },
+  {
+    "question": "When two dependencies need the same helper, is the helper called twice during a single request by default?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["once", "request"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/dependencies/sub-dependencies.md",
+        "heading": "Using the same dependency multiple times"
+      }
+    ]
+  },
+  {
+    "question": "My client sends the same HTTP header twice. How can my endpoint receive both values?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["list", "Header"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/header-params.md",
+        "heading": "Duplicate headers"
+      }
+    ]
+  },
+  {
+    "question": "A route for a fixed username never runs because the variable username route grabs it. How should I order the routes?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["first"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/path-params.md",
+        "heading": "Order matters"
+      }
+    ]
+  },
+  {
+    "question": "How can an endpoint return a public user record while keeping fields such as a password out of the response?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["model", "filter"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/response-model.md",
+        "heading": "Return Type and Data Filtering"
+      }
+    ]
+  },
+  {
+    "question": "How can I reject unexpected keys in the group of URL query filters described by a model?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["extra", "forbid"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/query-param-models.md",
+        "heading": "Forbid Extra Query Parameters"
+      }
+    ]
+  },
+  {
+    "question": "How can I insist that an image URL in a nested request model really is a valid URL?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["HttpUrl"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/body-nested-models.md",
+        "heading": "Special types and validation"
+      }
+    ]
+  },
+  {
+    "question": "How can a browser reconnect to a server-sent event stream and tell the server the last event it received?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["Last-Event-ID"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/server-sent-events.md",
+        "heading": "Resuming with `Last-Event-ID`"
+      }
+    ]
+  },
+  {
+    "question": "A route can return either a redirect or a dictionary. What setting prevents FastAPI from trying to make a response model for that union?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["response_model=None"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/response-model.md",
+        "heading": "Other Return Type Annotations"
+      }
+    ]
+  },
+  {
+    "question": "If a decorator runs a dependency just to check a request, do I still have to declare an unused argument for its return value?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": ["dependencies", "Depends"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+        "heading": "Add `dependencies` to the *path operation decorator*"
+      }
+    ]
+  },
+  {
+    "question": "What route syntax lets one variable capture a whole filename with directory slashes still in it?",
+    "type": "answerable",
+    "category": "conceptual",
+    "expected_facts": [":path"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/path-params.md",
+        "heading": "Path parameters containing paths"
+      }
+    ]
+  },
+  {
+    "question": "How do I move the OpenAPI schema to another URL and separately turn off ReDoc?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["openapi_url", "redoc_url", "None"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/metadata.md",
+        "heading": "OpenAPI URL"
+      },
+      {
+        "source": "docs/en/docs/tutorial/metadata.md",
+        "heading": "Docs URLs"
+      }
+    ]
+  },
+  {
+    "question": "How do I accept a small upload and a text field in one request, and how can I instead handle a large upload without reading it all into memory?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["File", "Form", "UploadFile", "spooled"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/request-forms-and-files.md",
+        "heading": "Define `File` and `Form` parameters"
+      },
+      {
+        "source": "docs/en/docs/tutorial/request-files.md",
+        "heading": "File Parameters with `UploadFile`"
+      }
+    ]
+  },
+  {
+    "question": "How do I declare a 201 response status, and how do I send a 404 error with a custom message from the same endpoint?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["status_code", "201", "HTTPException", "404", "detail"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/response-status-code.md",
+        "heading": "Response Status Code"
+      },
+      {
+        "source": "docs/en/docs/tutorial/handling-errors.md",
+        "heading": "Use `HTTPException`"
+      }
+    ]
+  },
+  {
+    "question": "How can I prevent a partial PATCH from replacing omitted fields, and how can I convert the updated model to JSON-compatible data with FastAPI's encoder?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["exclude_unset", "model_copy", "jsonable_encoder"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/body-updates.md",
+        "heading": "Partial updates with `PATCH`"
+      },
+      {
+        "source": "docs/en/docs/tutorial/encoder.md",
+        "heading": "Using the `jsonable_encoder`"
+      }
+    ]
+  },
+  {
+    "question": "How do I nest an APIRouter inside another router, and how do I expose the same router at both /api/v1 and /api/latest?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["APIRouter", "include_router", "prefix"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/bigger-applications.md",
+        "heading": "Include an `APIRouter` in another"
+      },
+      {
+        "source": "docs/en/docs/tutorial/bigger-applications.md",
+        "heading": "Include the same router multiple times with different `prefix`"
+      }
+    ]
+  },
+  {
+    "question": "What is the request and response order when two HTTP middlewares are registered, and how can one add a processing-time response header?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["last", "first", "X-Process-Time"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/middleware.md",
+        "heading": "Multiple middleware execution order"
+      },
+      {
+        "source": "docs/en/docs/tutorial/middleware.md",
+        "heading": "Create a middleware"
+      }
+    ]
+  },
+  {
+    "question": "How do I forbid extra model fields for form submissions and for query filters?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["model_config", "extra", "forbid", "Form", "Query"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/request-form-models.md",
+        "heading": "Forbid Extra Form Fields"
+      },
+      {
+        "source": "docs/en/docs/tutorial/query-param-models.md",
+        "heading": "Forbid Extra Query Parameters"
+      }
+    ]
+  },
+  {
+    "question": "How can I use a Pydantic model for cookie parameters, and what annotation do I use when I want just one optional cookie value?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["BaseModel", "Cookie", "None"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/cookie-param-models.md",
+        "heading": "Cookies with a Pydantic Model"
+      },
+      {
+        "source": "docs/en/docs/tutorial/cookie-params.md",
+        "heading": "Declare `Cookie` parameters"
+      }
+    ]
+  },
+  {
+    "question": "How can I declare two Pydantic body models in one operation, and how do I also put a single integer alongside them in the JSON body rather than in the query string?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["Body", "key", "int"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/body-multiple-params.md",
+        "heading": "Multiple body parameters"
+      },
+      {
+        "source": "docs/en/docs/tutorial/body-multiple-params.md",
+        "heading": "Singular values in body"
+      }
+    ]
+  },
+  {
+    "question": "Why is a wildcard CORS origin insufficient for credentialed requests, and what middleware options specify allowed origins and enable credentials?",
+    "type": "answerable",
+    "category": "multi_part",
+    "expected_facts": ["credentials", "allow_origins", "allow_credentials"],
+    "expected_sections": [
+      {
+        "source": "docs/en/docs/tutorial/cors.md",
+        "heading": "Wildcards"
+      },
+      {
+        "source": "docs/en/docs/tutorial/cors.md",
+        "heading": "Use `CORSMiddleware`"
+      }
+    ]
+  },
+  {
+    "question": "How do I deploy FastAPI on AWS Lambda behind API Gateway using Mangum and an AWS SAM template?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "How do I connect a FastAPI app to Azure Service Bus and process messages from a topic subscription?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "How do I configure a FastAPI app to export distributed traces to Jaeger with the OpenTelemetry SDK?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "How do I roll back a failed FastAPI deployment on Google Cloud Run and split traffic between revisions?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "How do I set up SAML single sign-on with Okta for a FastAPI app?",
+    "expected_source": null,
+    "expected_facts": [],
+    "type": "no_answer"
+  },
+  {
+    "question": "How do I define gRPC streaming handlers for FastAPI using a protobuf service definition?",
     "expected_source": null,
     "expected_facts": [],
     "type": "no_answer"

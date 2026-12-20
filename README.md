@@ -8,9 +8,9 @@ independent fact-check on every cited claim.
 
 ![Screenshot of the app answering "How do I add a background task in FastAPI?"](screenshot.jpg)
 
-## Results
+## Historical results
 
-Scored against a hand-written, 18-question eval set (15 answerable questions
+The original full-pipeline baseline used an 18-question eval set (15 answerable questions
 spanning path/query params, request bodies, error handling, security/JWT,
 cookies, headers, CORS, testing, SQL databases, file uploads, and middleware;
 3 deliberately out-of-corpus questions to test honest refusal):
@@ -76,8 +76,8 @@ The committed Chroma database stays. See below.
 
 `data/chroma_db` is committed, including `chroma.sqlite3` and the HNSW index.
 The Streamlit page does not open it on load. The first question calls
-`verify_answer`, which calls `retrieval._ensure_loaded()`, and that opens
-`data/chroma_db` with collection `fastapi_docs`.
+`verify_answer`, which opens the `fastapi_docs` collection in `data/chroma_db`
+when dense retrieval first runs.
 
 Streamlit Cloud runs `streamlit run src/app.py`. It does not run `src/embed.py`.
 Deleting the database would make the live demo fail on the first question.
@@ -87,11 +87,7 @@ then `python src/embed.py`.
 ## Known limits
 
 - The corpus is the FastAPI tutorial, not the whole documentation site.
-- The published eval is 18 questions (15 answerable, 3 out of corpus).
-- Faithfulness on that set is 86%. Correctness and citation accuracy are 100%.
 - There is no reranker.
-- CI tests reciprocal rank fusion, BM25 ranking, and citation parsing. It does
-  not run `eval/run_eval.py`, which needs live model keys.
 
 ## Tech stack
 
@@ -124,7 +120,7 @@ Tests, with no model call:
 pip install pytest ruff
 export OPENAI_API_KEY=not-a-real-key
 pytest
-ruff check src tests
+ruff check src tests eval
 ```
 
 ## Running it
@@ -134,9 +130,78 @@ python src/ingest.py      # download + chunk the FastAPI tutorial docs
 python src/embed.py       # embed chunks into ChromaDB
 python src/generate.py "your question here"   # CLI: grounded answer
 python src/verify.py "your question here"     # CLI: + citation verification + confidence
-python eval/run_eval.py   # run the full eval set
 streamlit run src/app.py  # web UI
 ```
+
+## Evaluation
+
+[`eval/questions.json`](eval/questions.json) has 54 questions: the original 18,
+10 exact API lookups, 10 paraphrased questions, 10 multi-part questions, and
+6 additional out-of-corpus questions. Each answerable case labels the relevant
+sections by source path and heading from `data/chunks.json`.
+
+### Tier 1: Offline retrieval regression
+
+From the repo root, after activating the virtual environment:
+
+```bash
+python -m pip install rank_bm25
+python eval/run_retrieval_eval.py
+```
+
+CI runs this on every push and pull request. BM25 needs only the committed
+chunks and incurs no API cost. The 45 answerable questions contribute equally.
+Hit@5 is the share with at least one expected section in the top five chunks.
+Recall@5 averages the fraction of expected sections found in those five chunks,
+counting each section once. MRR averages the reciprocal rank of the first
+expected section over the full ranking. Refusals are scored in Tier 2.
+
+The initial BM25 scores are **0.600000 Hit@5** (27/45), **0.555556 Recall@5**,
+and **0.441308 MRR**. CI requires **0.56 Hit@5** and **0.42 MRR**.
+
+To also measure hybrid RRF, supply a local JSON object mapping each exact
+answerable question to its precomputed `text-embedding-3-small` query vector
+in the same embedding space as the committed Chroma index:
+
+```bash
+python -m pip install -r requirements.txt
+python eval/run_retrieval_eval.py --query-embeddings /path/to/query_embeddings.json
+```
+
+The script also detects a cache at `eval/query_embeddings.json`. The hybrid
+report fuses the full BM25 and dense rankings. The CI floors apply to BM25.
+A fresh checkout has document embeddings in Chroma but no query vectors,
+so it runs BM25 alone. Tier 1 never creates embeddings or calls OpenAI.
+
+### Tier 2: Full RAG eval on demand
+
+Install the full dependencies and set `OPENAI_API_KEY` in the environment or
+in `.env` in the repo root. This tier makes billable OpenAI calls.
+
+```bash
+python -m pip install -r requirements.txt
+python eval/run_eval.py
+```
+
+In GitHub, add `OPENAI_API_KEY` as a repository Actions secret. Once the workflow
+is on the default branch, run **Full RAG eval** from the Actions tab or use
+`gh workflow run full-eval.yml`. See [GitHub's manual workflow guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+
+The runner prints a table in the terminal and in the Actions job summary. It
+compares correctness, faithfulness, citation accuracy, and refusal accuracy
+with the [historical 18-question baseline](eval/results.json). Correctness
+checks for expected facts. Faithfulness averages the share of independently
+verified citations for each answerable question, with zero credit for uncited
+answers. Citation accuracy counts the fraction of required sections actually
+cited. Refusal accuracy checks for a refusal without citations on the nine
+out-of-corpus cases.
+
+The historical run used page-level citation labels and omitted uncited answers
+from faithfulness. Until there is a measured baseline for the expanded set, the
+minimums allow drops of 20, 15, 25, and 20 percentage points, respectively, from
+the historical scores. Any metric below its floor fails the run. Per-question
+results go to `eval/latest_results.json` and are attached as an Actions artifact.
+The historical baseline stays in `eval/results.json`.
 
 ## What was cut for a weekend scope (see [`RAG_Pipeline_Weekend_Build.md`](RAG_Pipeline_Weekend_Build.md) for the full reasoning)
 
