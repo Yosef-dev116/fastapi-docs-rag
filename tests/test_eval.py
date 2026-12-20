@@ -1,7 +1,12 @@
+import json
+
 import pytest
 
-from run_eval import METRICS, compare_to_baseline, score_answerable
-from run_retrieval_eval import score_ranking
+import retrieval
+from eval_dataset import QUESTIONS_PATH
+from generate import REFUSAL_TEMPLATE
+from run_eval import METRICS, compare_to_baseline, score_answerable, score_no_answer
+from run_retrieval_eval import rank_hybrid, score_ranking
 
 
 def test_retrieval_scores_distinct_sections_within_five_chunk_slots():
@@ -13,15 +18,81 @@ def test_retrieval_scores_distinct_sections_within_five_chunk_slots():
     assert score_ranking(ranking, {second}) == (0, 0.0, 1 / 6)
 
 
-def test_citation_scoring_requires_the_expected_sections():
-    first = {"source": "tutorial.md", "heading": "First"}
-    second = {"source": "tutorial.md", "heading": "Second"}
-    unrelated = {"source": "tutorial.md", "heading": "Introduction"}
-    question = {"expected_facts": ["value"], "expected_sections": [first, second]}
-    answer = {"answer": "value [1]", "citation_coverage": 1.0,
-              "verifications": [unrelated, first, first]}
+def test_hybrid_benchmark_excludes_a_chunk_ranked_seventh_in_both_lists(monkeypatch):
+    shared_seventh = "chunk-12"
+    dense = [f"chunk-{i}" for i in range(6)] + [shared_seventh]
+    sparse = [f"chunk-{i}" for i in range(6, 12)] + [shared_seventh]
+    vector = [0.2, 0.4]
+    monkeypatch.setattr(retrieval, "_chunks", [{}] * 13)
 
-    assert score_answerable(question, answer)["citation_accuracy"] == 0.5
+    def fake_dense(query_embedding, top_k):
+        assert query_embedding == vector
+        assert top_k == 6
+        return dense[:top_k]
+
+    def fake_sparse(query, top_k):
+        assert query == "cached question"
+        assert top_k == 6
+        return sparse[:top_k]
+
+    def unexpected_live_search(*args, **kwargs):
+        pytest.fail("The benchmark must use the cached query vector.")
+
+    monkeypatch.setattr(retrieval, "dense_search_by_embedding", fake_dense)
+    monkeypatch.setattr(retrieval, "sparse_search", fake_sparse)
+    monkeypatch.setattr(retrieval, "dense_search", unexpected_live_search)
+
+    assert retrieval.reciprocal_rank_fusion([dense, sparse])[0] == shared_seventh
+    ranked = rank_hybrid("cached question", vector)
+    assert shared_seventh not in ranked
+    assert ranked == [chunk for pair in zip(dense[:3], sparse[:3]) for chunk in pair]
+
+
+@pytest.fixture(scope="module")
+def questions():
+    return json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(("start", "heading", "credit"), [
+    ("How do I add extra validation", "Add `Query` to `Annotated` in the `q` parameter", 1.0),
+    ("How can I prevent a partial PATCH", "Partial updates with `PATCH`", 1.0),
+    ("How can I prevent a partial PATCH", "Using the `jsonable_encoder`", 1 / 3),
+])
+def test_citation_credit_for_sufficient_sections(questions, start, heading, credit):
+    question = next(row for row in questions if row["question"].startswith(start))
+    candidates = question["expected_sections"] + question.get("additional_citation_sections", [])
+    relevant = next(section for section in candidates if section["heading"] == heading)
+    same_page_wrong_heading = relevant | {"heading": "Introduction"}
+    answer = {
+        "answer": " ".join(question["expected_facts"]),
+        "citation_coverage": 1.0,
+        "verifications": [same_page_wrong_heading, relevant, relevant],
+    }
+
+    assert score_answerable(question, answer)["citation_accuracy"] == pytest.approx(credit)
+    answer["verifications"] = [same_page_wrong_heading]
+    assert score_answerable(question, answer)["citation_accuracy"] == 0
+
+
+@pytest.mark.parametrize(("answer", "correct"), [
+    ("  I don’t have enough information in the docs\n to answer this.  ", True),
+    (REFUSAL_TEMPLATE + ". Try deploying it with Helm.", False),
+    (REFUSAL_TEMPLATE + " [1]", False),
+])
+def test_refusal_requires_the_complete_template_and_no_other_content(answer, correct):
+    assert score_no_answer({"answer": answer})["correctly_declined"] is correct
+
+
+@pytest.mark.parametrize(("answer", "correctness"), [
+    ("`raw_data` sends data without JSON encoding. `data` and `raw_data` are mutually exclusive.", 1.0),
+    ("`raw_data` is JSON-encoded. You can use both `data` and `raw_data` on one event.", 0.0),
+    ("`raw_data` bypasses JSON encoding. You can use both `data` and `raw_data`.", 0.5),
+    ("`raw_data` is JSON-encoded. You cannot set both `data` and `raw_data`.", 0.5),
+])
+def test_sse_answer_must_express_both_facts(questions, answer, correctness):
+    question = next(row for row in questions if row["question"].startswith("What does ServerSentEvent"))
+    result = {"answer": answer, "citation_coverage": None, "verifications": []}
+    assert score_answerable(question, result)["correctness"] == correctness
 
 
 @pytest.mark.parametrize("metric", METRICS)

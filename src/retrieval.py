@@ -10,6 +10,7 @@ CHUNKS_PATH = DATA_DIR / "chunks.json"
 CHROMA_DIR = DATA_DIR / "chroma_db"
 COLLECTION_NAME = "fastapi_docs"
 EMBEDDING_MODEL = "text-embedding-3-small"
+ANSWER_TOP_K = 6
 
 _openai = None
 _chunks: list[dict] | None = None
@@ -100,10 +101,15 @@ def top_dense_relevance(query: str) -> float:
     return 1.0 - distance
 
 
-def hybrid_search(query: str, top_k: int = 10) -> list[dict]:
-    """Run dense + sparse search, fuse with RRF, return the fused top_k chunks (full content + metadata)."""
+def hybrid_search(
+    query: str, top_k: int = 10, *, query_embedding: list[float] | None = None
+) -> list[dict]:
+    """Fuse dense and sparse candidates, using a cached vector when supplied."""
     _ensure_loaded()
-    dense_ids = dense_search(query, top_k=top_k)
+    if query_embedding is None:
+        dense_ids = dense_search(query, top_k=top_k)
+    else:
+        dense_ids = dense_search_by_embedding(query_embedding, top_k=top_k)
     sparse_ids = sparse_search(query, top_k=top_k)
     fused_ids = reciprocal_rank_fusion([dense_ids, sparse_ids])[:top_k]
 

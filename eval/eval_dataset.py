@@ -11,6 +11,14 @@ def section_key(entry: dict) -> Section:
     return entry["source"], entry["heading"]
 
 
+def citation_sections_by_fact(question: dict) -> dict[str, set[Section]]:
+    sections_by_fact = {fact: set() for fact in question["expected_facts"]}
+    for section in [*question["expected_sections"], *question.get("additional_citation_sections", [])]:
+        for fact in section.get("supports_facts", question["expected_facts"]):
+            sections_by_fact[fact].add(section_key(section))
+    return sections_by_fact
+
+
 def load_questions(chunk_sections: set[Section]) -> list[dict]:
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
     seen = set()
@@ -25,7 +33,11 @@ def load_questions(chunk_sections: set[Section]) -> list[dict]:
             sections = [section_key(entry) for entry in row["expected_sections"]]
             if not sections or len(sections) != len(set(sections)):
                 raise ValueError(f"Expected unique, nonempty source sections for: {question}")
-            unknown = set(sections) - chunk_sections
+            sections_by_fact = citation_sections_by_fact(row)
+            if not all(sections_by_fact.values()):
+                raise ValueError(f"Missing citation support for one or more facts: {question}")
+            citation_sections = set().union(*sections_by_fact.values())
+            unknown = (set(sections) | citation_sections) - chunk_sections
             if unknown:
                 raise ValueError(f"Unknown source section(s) for {question}: {sorted(unknown)}")
         elif row["type"] != "no_answer":

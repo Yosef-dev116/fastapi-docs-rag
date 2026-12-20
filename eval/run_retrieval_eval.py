@@ -12,10 +12,10 @@ from eval_dataset import QUESTIONS_PATH, Section, load_questions, section_key
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from retrieval import (
+    ANSWER_TOP_K,
     CHROMA_DIR,
     CHUNKS_PATH,
-    dense_search_by_embedding,
-    reciprocal_rank_fusion,
+    hybrid_search,
     sparse_search,
 )
 
@@ -24,6 +24,7 @@ TOP_K = 5
 # Allow a small drop from the measured BM25 baseline on the expanded set.
 MIN_HIT_AT_5 = 0.56
 MIN_MRR = 0.42
+
 
 def score_ranking(ranked_sections: list[Section], expected: set[Section]) -> tuple[int, float, float]:
     # Duplicate chunks from one section occupy retrieval slots but only earn credit once.
@@ -71,6 +72,13 @@ def load_query_embeddings(path: Path, questions: list[dict]) -> dict[str, list[f
     return embeddings
 
 
+def rank_hybrid(question: str, embedding: list[float]) -> list[str]:
+    return [
+        chunk["id"]
+        for chunk in hybrid_search(question, top_k=ANSWER_TOP_K, query_embedding=embedding)
+    ]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--query-embeddings", type=Path, help="JSON mapping questions to local vectors")
@@ -99,11 +107,10 @@ def main() -> int:
             parser.error(f"Hybrid evaluation needs the local Chroma index at {CHROMA_DIR}.")
         embeddings = load_query_embeddings(embeddings_path, questions)
 
-        def rank_hybrid(question):
-            dense = dense_search_by_embedding(embeddings[question], top_k=len(chunks))
-            return reciprocal_rank_fusion([dense, rank_bm25(question)])
-
-        evaluate("Hybrid RRF", questions, chunk_sections, rank_hybrid)
+        evaluate(
+            "Hybrid RRF", questions, chunk_sections,
+            lambda question: rank_hybrid(question, embeddings[question]),
+        )
     else:
         print("Hybrid RRF skipped: no local query embedding cache. No API calls made.")
 

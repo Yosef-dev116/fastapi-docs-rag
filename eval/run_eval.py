@@ -3,21 +3,22 @@
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from statistics import mean
 
 from dotenv import load_dotenv
 
-from eval_dataset import load_questions, section_key
+from eval_dataset import citation_sections_by_fact, load_questions, section_key
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from generate import REFUSAL_TEMPLATE
 from retrieval import CHUNKS_PATH
-from verify import extract_claims, verify_answer
+from verify import verify_answer
 
 BASELINE_PATH = Path(__file__).with_name("results.json")
 RESULTS_PATH = Path(__file__).with_name("latest_results.json")
-DECLINE_PHRASE = "i don't have enough information"
 
 # Provisional absolute tolerances against the historical 18-question baseline.
 # The expanded set includes more refusals and grades citations at section level.
@@ -30,25 +31,34 @@ METRICS = {
 
 
 def score_answerable(question: dict, result: dict) -> dict:
-    answer_lower = result["answer"].lower()
+    answer = result["answer"].casefold()
+    normalized_answer = " ".join(answer.replace("`", "").replace("’", "'").split())
     facts = question["expected_facts"]
-    facts_found = [fact for fact in facts if fact.lower() in answer_lower]
-    expected = {section_key(entry) for entry in question["expected_sections"]}
+    patterns = question.get("expected_fact_patterns", {})
+    facts_found = [
+        fact for fact in facts
+        if (any(re.search(pattern, normalized_answer) for pattern in patterns[fact])
+            if fact in patterns else fact.casefold() in answer)
+    ]
+    sections_by_fact = citation_sections_by_fact(question)
     cited = {section_key(entry) for entry in result["verifications"]}
+    cited_facts = sum(bool(cited & sections) for sections in sections_by_fact.values())
 
     return {
         "correctness": len(facts_found) / len(facts),
         "facts_found": facts_found,
         "facts_missing": [fact for fact in facts if fact not in facts_found],
-        "citation_accuracy": len(expected & cited) / len(expected),
+        "citation_accuracy": cited_facts / len(facts),
         "citation_coverage": result["citation_coverage"],
     }
 
 
+def refusal_words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold().replace("'", "").replace("’", ""))
+
+
 def score_no_answer(result: dict) -> dict:
-    answer = result["answer"].strip().lower().replace("’", "'")
-    declined = answer.startswith(DECLINE_PHRASE) and not extract_claims(answer)
-    return {"correctly_declined": declined}
+    return {"correctly_declined": refusal_words(result["answer"]) == refusal_words(REFUSAL_TEMPLATE)}
 
 
 def summarize(results: list[dict]) -> dict:

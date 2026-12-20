@@ -154,7 +154,7 @@ chunks and incurs no API cost. The 45 answerable questions contribute equally.
 Hit@5 is the share with at least one expected section in the top five chunks.
 Recall@5 averages the fraction of expected sections found in those five chunks,
 counting each section once. MRR averages the reciprocal rank of the first
-expected section over the full ranking. Refusals are scored in Tier 2.
+expected section over the returned ranking. Refusals are scored in Tier 2.
 
 The initial BM25 scores are **0.600000 Hit@5** (27/45), **0.555556 Recall@5**,
 and **0.441308 MRR**. CI requires **0.56 Hit@5** and **0.42 MRR**.
@@ -169,7 +169,9 @@ python eval/run_retrieval_eval.py --query-embeddings /path/to/query_embeddings.j
 ```
 
 The script also detects a cache at `eval/query_embeddings.json`. The hybrid
-report fuses the full BM25 and dense rankings. The CI floors apply to BM25.
+report uses the same retrieval as answer generation: six candidates from each
+retriever, fused with RRF and capped at six results. Standalone BM25 still
+ranks the full corpus and is the only mode subject to the CI floors.
 A fresh checkout has document embeddings in Chroma but no query vectors,
 so it runs BM25 alone. Tier 1 never creates embeddings or calls OpenAI.
 
@@ -192,9 +194,10 @@ compares correctness, faithfulness, citation accuracy, and refusal accuracy
 with the [historical 18-question baseline](eval/results.json). Correctness
 checks for expected facts. Faithfulness averages the share of independently
 verified citations for each answerable question, with zero credit for uncited
-answers. Citation accuracy counts the fraction of required sections actually
-cited. Refusal accuracy checks for a refusal without citations on the nine
-out-of-corpus cases.
+answers. Citation accuracy counts the share of required facts covered by the
+cited sections. A fact earns credit once if any of its labeled sections is cited.
+Refusal accuracy checks whether the whole answer matches the refusal template
+after normalizing case, whitespace, and punctuation.
 
 The historical run used page-level citation labels and omitted uncited answers
 from faithfulness. Until there is a measured baseline for the expanded set, the

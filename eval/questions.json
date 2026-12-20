@@ -33,6 +33,28 @@
         "source": "docs/en/docs/tutorial/query-params-str-validations.md",
         "heading": "Additional validation"
       }
+    ],
+    "additional_citation_sections": [
+      {
+        "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+        "heading": "Add `Query` to `Annotated` in the `q` parameter"
+      },
+      {
+        "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+        "heading": "Alternative (old): `Query` as the default value"
+      },
+      {
+        "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+        "heading": "Add more validations"
+      },
+      {
+        "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+        "heading": "Add regular expressions"
+      },
+      {
+        "source": "docs/en/docs/tutorial/query-params-str-validations.md",
+        "heading": "Deprecating parameters"
+      }
     ]
   },
   {
@@ -285,13 +307,26 @@
     "question": "What does ServerSentEvent(raw_data=...) send, and can I also set data on the same event?",
     "type": "answerable",
     "category": "exact",
-    "expected_facts": ["raw_data", "JSON"],
+    "expected_facts": ["raw_data bypasses JSON encoding", "data and raw_data are mutually exclusive"],
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/server-sent-events.md",
         "heading": "Raw Data"
       }
-    ]
+    ],
+    "expected_fact_patterns": {
+      "raw_data bypasses JSON encoding": [
+        "\\braw_data (?:parameter )?(?:(?:bypasses|skips|avoids) (?:the )?json encoding|(?:is|will be|gets) (?:sent )?(?:without json encoding|not json[- ]encoded))\\b",
+        "\\braw_data (?:sends|transmits|outputs|lets you send) (?:the )?(?:data|payload|value|content|(?:raw |preformatted )?text) (?:as[- ]is,? )?without (?:any )?json encoding\\b",
+        "\\b(?:use|using|set|setting) raw_data (?:instead of data )?(?:to send (?:the )?(?:data|payload|content|text) )?(?:without|to bypass|to skip) json encoding\\b"
+      ],
+      "data and raw_data are mutually exclusive": [
+        "\\b(?:data and raw_data|raw_data and data) (?:are mutually exclusive|(?:cannot|can not|can't) be (?:used|set|provided) (?:together|at the same time|simultaneously))\\b",
+        "\\b(?:cannot|can not|can't|must not) (?:also )?(?:use|set|provide|specify|pass) (?:both (?:data and raw_data|raw_data and data)|(?:data (?:with|alongside) raw_data|raw_data (?:with|alongside) data))\\b",
+        "\\b(?:either|only one of) (?:data or raw_data|raw_data or data|data and raw_data|raw_data and data)(?:,? (?:but )?not both| (?:can|may|must) be (?:used|set|provided))\\b",
+        "\\bif you (?:set|use|provide) (?:raw_data,? you (?:cannot|can not|can't|must not) (?:also )?(?:set|use|provide) data|data,? you (?:cannot|can not|can't|must not) (?:also )?(?:set|use|provide) raw_data)\\b"
+      ]
+    }
   },
   {
     "question": "How do I use Path(ge=1) to enforce an inclusive lower bound for an integer ID?",
@@ -445,11 +480,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/metadata.md",
-        "heading": "OpenAPI URL"
+        "heading": "OpenAPI URL",
+        "supports_facts": ["openapi_url"]
       },
       {
         "source": "docs/en/docs/tutorial/metadata.md",
-        "heading": "Docs URLs"
+        "heading": "Docs URLs",
+        "supports_facts": ["redoc_url", "None"]
       }
     ]
   },
@@ -461,11 +498,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/request-forms-and-files.md",
-        "heading": "Define `File` and `Form` parameters"
+        "heading": "Define `File` and `Form` parameters",
+        "supports_facts": ["File", "Form"]
       },
       {
         "source": "docs/en/docs/tutorial/request-files.md",
-        "heading": "File Parameters with `UploadFile`"
+        "heading": "File Parameters with `UploadFile`",
+        "supports_facts": ["UploadFile", "spooled"]
       }
     ]
   },
@@ -477,11 +516,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/response-status-code.md",
-        "heading": "Response Status Code"
+        "heading": "Response Status Code",
+        "supports_facts": ["status_code", "201"]
       },
       {
         "source": "docs/en/docs/tutorial/handling-errors.md",
-        "heading": "Use `HTTPException`"
+        "heading": "Use `HTTPException`",
+        "supports_facts": ["HTTPException", "404", "detail"]
       }
     ]
   },
@@ -493,11 +534,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/body-updates.md",
-        "heading": "Partial updates with `PATCH`"
+        "heading": "Partial updates with `PATCH`",
+        "supports_facts": ["exclude_unset", "model_copy", "jsonable_encoder"]
       },
       {
         "source": "docs/en/docs/tutorial/encoder.md",
-        "heading": "Using the `jsonable_encoder`"
+        "heading": "Using the `jsonable_encoder`",
+        "supports_facts": ["jsonable_encoder"]
       }
     ]
   },
@@ -509,11 +552,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/bigger-applications.md",
-        "heading": "Include an `APIRouter` in another"
+        "heading": "Include an `APIRouter` in another",
+        "supports_facts": ["APIRouter", "include_router"]
       },
       {
         "source": "docs/en/docs/tutorial/bigger-applications.md",
-        "heading": "Include the same router multiple times with different `prefix`"
+        "heading": "Include the same router multiple times with different `prefix`",
+        "supports_facts": ["prefix"]
       }
     ]
   },
@@ -525,11 +570,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/middleware.md",
-        "heading": "Multiple middleware execution order"
+        "heading": "Multiple middleware execution order",
+        "supports_facts": ["last", "first"]
       },
       {
         "source": "docs/en/docs/tutorial/middleware.md",
-        "heading": "Create a middleware"
+        "heading": "Create a middleware",
+        "supports_facts": ["X-Process-Time"]
       }
     ]
   },
@@ -541,11 +588,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/request-form-models.md",
-        "heading": "Forbid Extra Form Fields"
+        "heading": "Forbid Extra Form Fields",
+        "supports_facts": ["model_config", "extra", "forbid", "Form"]
       },
       {
         "source": "docs/en/docs/tutorial/query-param-models.md",
-        "heading": "Forbid Extra Query Parameters"
+        "heading": "Forbid Extra Query Parameters",
+        "supports_facts": ["model_config", "extra", "forbid", "Query"]
       }
     ]
   },
@@ -557,11 +606,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/cookie-param-models.md",
-        "heading": "Cookies with a Pydantic Model"
+        "heading": "Cookies with a Pydantic Model",
+        "supports_facts": ["BaseModel"]
       },
       {
         "source": "docs/en/docs/tutorial/cookie-params.md",
-        "heading": "Declare `Cookie` parameters"
+        "heading": "Declare `Cookie` parameters",
+        "supports_facts": ["Cookie", "None"]
       }
     ]
   },
@@ -573,11 +624,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/body-multiple-params.md",
-        "heading": "Multiple body parameters"
+        "heading": "Multiple body parameters",
+        "supports_facts": ["key"]
       },
       {
         "source": "docs/en/docs/tutorial/body-multiple-params.md",
-        "heading": "Singular values in body"
+        "heading": "Singular values in body",
+        "supports_facts": ["Body", "int"]
       }
     ]
   },
@@ -589,11 +642,13 @@
     "expected_sections": [
       {
         "source": "docs/en/docs/tutorial/cors.md",
-        "heading": "Wildcards"
+        "heading": "Wildcards",
+        "supports_facts": ["credentials"]
       },
       {
         "source": "docs/en/docs/tutorial/cors.md",
-        "heading": "Use `CORSMiddleware`"
+        "heading": "Use `CORSMiddleware`",
+        "supports_facts": ["allow_origins", "allow_credentials"]
       }
     ]
   },
