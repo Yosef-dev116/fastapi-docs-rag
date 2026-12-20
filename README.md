@@ -155,11 +155,12 @@ Hit@5 is the share with at least one relevant section in the top five chunks.
 Recall@5 averages the fraction of retrieval requirements covered by those chunks.
 Facts with the same set of supporting sections share one requirement. Any
 section in that set can satisfy it, and one section can cover multiple requirements.
-MRR averages the reciprocal rank of the first relevant section over the
+When a section spans multiple chunks, a label can target the specific chunk
+that contains the answer. MRR averages the reciprocal rank of the first relevant section over the
 returned ranking. Refusals are scored in Tier 2.
 
-With this scoring, BM25 reaches **0.622222 Hit@5** (28/45), **0.581481 Recall@5**,
-and **0.448640 MRR**. CI requires **0.56 Hit@5** and **0.42 MRR**.
+With this scoring, BM25 reaches **0.600000 Hit@5** (27/45), **0.559259 Recall@5**,
+and **0.444407 MRR**. CI requires **0.56 Hit@5** and **0.42 MRR**.
 
 To also measure hybrid RRF, supply a local JSON object mapping each exact
 answerable question to its precomputed `text-embedding-3-small` query vector

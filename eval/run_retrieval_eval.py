@@ -11,7 +11,7 @@ from statistics import mean
 from eval_dataset import (
     QUESTIONS_PATH,
     Section,
-    citation_sections_by_fact,
+    labeled_sections,
     load_questions,
     section_key,
 )
@@ -32,15 +32,33 @@ MIN_HIT_AT_5 = 0.56
 MIN_MRR = 0.42
 
 
+def retrieval_requirements(
+    question: dict, chunks_by_section: dict[Section, list[tuple[str, dict]]]
+) -> set[frozenset[str]]:
+    by_fact: dict[str, set[str]] = {fact: set() for fact in question["expected_facts"]}
+    for section in labeled_sections(question):
+        candidates = chunks_by_section[section_key(section)]
+        if location := section.get("retrieval_chunk"):
+            candidates = [
+                (chunk_id, chunk) for chunk_id, chunk in candidates
+                if (chunk["chunk_index"], chunk.get("sub_index"))
+                == (location["chunk_index"], location["sub_index"])
+            ]
+            if len(candidates) != 1:
+                raise ValueError(f"Expected one chunk for {question['question']}: {section}")
+        for fact in section.get("supports_facts", by_fact):
+            by_fact[fact].update(chunk_id for chunk_id, _ in candidates)
+    return {frozenset(ids) for ids in by_fact.values()}
+
+
 def score_ranking(
-    ranked_sections: list[Section], requirements: set[frozenset[Section]]
+    ranked_ids: list[str], requirements: set[frozenset[str]]
 ) -> tuple[int, float, float]:
-    # Equivalent sections satisfy the same requirement. Chunk positions still count as ranked.
-    top_sections = set(ranked_sections[:TOP_K])
-    found = sum(not alternatives.isdisjoint(top_sections) for alternatives in requirements)
+    top_ids = set(ranked_ids[:TOP_K])
+    found = sum(not alternatives.isdisjoint(top_ids) for alternatives in requirements)
     relevant = set().union(*requirements)
     first_rank = next(
-        (rank for rank, section in enumerate(ranked_sections, 1) if section in relevant),
+        (rank for rank, chunk_id in enumerate(ranked_ids, 1) if chunk_id in relevant),
         None,
     )
     return int(bool(found)), found / len(requirements), 1 / first_rank if first_rank else 0.0
@@ -49,17 +67,18 @@ def score_ranking(
 def evaluate(
     name: str,
     questions: list[dict],
-    chunk_sections: dict[str, Section],
+    chunks: dict[str, dict],
     rank: Callable[[str], list[str]],
 ) -> tuple[float, float, float]:
+    chunks_by_section: dict[Section, list[tuple[str, dict]]] = {}
+    for chunk_id, chunk in chunks.items():
+        chunks_by_section.setdefault(section_key(chunk), []).append((chunk_id, chunk))
+
     scores = []
     misses = []
     for row in questions:
-        requirements = {
-            frozenset(sections) for sections in citation_sections_by_fact(row).values()
-        }
-        ranked_sections = [chunk_sections[chunk_id] for chunk_id in rank(row["question"])]
-        score = score_ranking(ranked_sections, requirements)
+        requirements = retrieval_requirements(row, chunks_by_section)
+        score = score_ranking(rank(row["question"]), requirements)
         scores.append(score)
         if not score[0]:
             misses.append(row["question"])
@@ -100,9 +119,9 @@ def main() -> int:
     parser.add_argument("--query-embeddings", type=Path, help="JSON mapping questions to local vectors")
     args = parser.parse_args()
 
-    chunks = json.loads(CHUNKS_PATH.read_text(encoding="utf-8"))
-    chunk_sections = {f"chunk-{i}": section_key(chunk) for i, chunk in enumerate(chunks)}
-    dataset = load_questions(set(chunk_sections.values()))
+    corpus = json.loads(CHUNKS_PATH.read_text(encoding="utf-8"))
+    chunks = {f"chunk-{i}": chunk for i, chunk in enumerate(corpus)}
+    dataset = load_questions({section_key(chunk) for chunk in chunks.values()})
     questions = [row for row in dataset if row["type"] == "answerable"]
     if not questions:
         parser.error("The dataset must contain answerable questions.")
@@ -112,7 +131,7 @@ def main() -> int:
     def rank_bm25(question):
         return sparse_search(question, top_k=len(chunks))
 
-    hit_rate, _, mrr = evaluate("BM25", questions, chunk_sections, rank_bm25)
+    hit_rate, _, mrr = evaluate("BM25", questions, chunks, rank_bm25)
 
     embeddings_path = args.query_embeddings
     if embeddings_path is None and DEFAULT_QUERY_EMBEDDINGS.is_file():
@@ -127,7 +146,7 @@ def main() -> int:
             parser.error(f"Could not load query embeddings from {embeddings_path}: {exc}")
 
         evaluate(
-            "Hybrid RRF", questions, chunk_sections,
+            "Hybrid RRF", questions, chunks,
             lambda question: rank_hybrid(question, embeddings[question]),
         )
     else:

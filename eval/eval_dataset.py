@@ -11,9 +11,13 @@ def section_key(entry: dict) -> Section:
     return entry["source"], entry["heading"]
 
 
+def labeled_sections(question: dict) -> list[dict]:
+    return [*question["expected_sections"], *question.get("additional_citation_sections", [])]
+
+
 def citation_sections_by_fact(question: dict) -> dict[str, set[Section]]:
     sections_by_fact = {fact: set() for fact in question["expected_facts"]}
-    for section in [*question["expected_sections"], *question.get("additional_citation_sections", [])]:
+    for section in labeled_sections(question):
         for fact in section.get("supports_facts", question["expected_facts"]):
             sections_by_fact[fact].add(section_key(section))
     return sections_by_fact

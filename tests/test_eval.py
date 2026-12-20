@@ -3,15 +3,15 @@ import json
 import pytest
 
 import retrieval
-from eval_dataset import QUESTIONS_PATH, section_key
+from eval_dataset import QUESTIONS_PATH
 from generate import REFUSAL_TEMPLATE
 from run_eval import METRICS, compare_to_baseline, score_answerable, score_no_answer
 from run_retrieval_eval import evaluate, load_query_embeddings, rank_hybrid, score_ranking
 
 
 def test_retrieval_scores_distinct_sections_within_five_chunk_slots():
-    first = ("tutorial/a.md", "Setup")
-    second = ("tutorial/b.md", "Setup")
+    first = "chunk-0"
+    second = "chunk-1"
     ranking = [first] * 5 + [second]
 
     first_only = frozenset({first})
@@ -70,9 +70,10 @@ def questions():
 def test_retrieval_credits_equivalent_sections(questions, start, heading, recall):
     question = next(row for row in questions if row["question"].startswith(start))
     sections = question["expected_sections"] + question.get("additional_citation_sections", [])
-    relevant = next(section for section in sections if section["heading"] == heading)
-    ranking = {"chunk-1": section_key(relevant)}
-    assert evaluate("Test", [question], ranking, lambda _: ["chunk-1"]) == (1.0, recall, 1.0)
+    chunks = {f"chunk-{i}": section for i, section in enumerate(sections)}
+    relevant_id = next(chunk_id for chunk_id, section in chunks.items()
+                       if section["heading"] == heading)
+    assert evaluate("Test", [question], chunks, lambda _: [relevant_id]) == (1.0, recall, 1.0)
 
 
 @pytest.mark.parametrize(("start", "heading", "credit"), [
@@ -158,6 +159,7 @@ def test_sse_answer_must_express_both_facts(questions, answer, correctness):
     ("Do not use Path(ge=1); use Path(gt=1) instead.", 0.0),
     ("Use Path(gt=1) for the ID and set limit >= 1.", 0.0),
     ("Use Path(ge=1) for item_id. Path(gt=1) would exclude 1.", 1.0),
+    ("Do not use Path(gt=1) because it excludes 1. Use Path(ge=1).", 1.0),
 ])
 def test_path_answer_requires_an_inclusive_boundary_of_one(questions, answer, correctness):
     question = next(row for row in questions if row["question"].startswith("How do I use Path(ge=1)"))
@@ -189,3 +191,40 @@ def test_any_metric_below_its_floor_fails(metric):
     table, passed = compare_to_baseline(summary, baseline)
     assert not passed
     assert table.count("| FAIL |") == 1
+
+
+def test_redirect_union_retrieval_requires_the_answer_bearing_chunk(questions):
+    question = next(row for row in questions if "either a redirect or a dictionary" in row["question"])
+    chunks = json.loads((QUESTIONS_PATH.parent.parent / "data/chunks.json").read_text(encoding="utf-8"))
+    ranking = ["chunk-0", "chunk-1", "chunk-286", "chunk-2", "chunk-3", "chunk-4", "chunk-287"]
+    chunks_by_id = {f"chunk-{i}": chunk for i, chunk in enumerate(chunks)}
+    assert evaluate("Test", [question], chunks_by_id, lambda _: ranking) == (0, 0, 1 / 7)
+
+
+@pytest.mark.parametrize(("question_prefix", "answer", "expected"), [
+    ("What does ServerSentEvent", "It is incorrect to say that raw_data bypasses JSON encoding. "
+     "data and raw_data are mutually exclusive.", 0.5),
+    ("What does ServerSentEvent", "raw_data sends a pre-serialized string directly. "
+     "Provide data or raw_data, never both.", 1.0),
+    ("What is the request and response order",
+     "The first added middleware runs first on requests and last on responses. "
+     "Set response.headers['X-Process-Time'] before returning.", 1 / 3),
+    ("How do I use Path(ge=1)",
+     "To enforce an inclusive lower bound of 1 for the ID, use Path(gt=1).", 0.0),
+], ids=["sse-denial", "sse-paraphrase", "middleware-reversed", "path-wrong-recommendation"])
+def test_rereview_answer_regressions(questions, question_prefix, answer, expected):
+    question = next(row for row in questions if row["question"].startswith(question_prefix))
+    result = {"answer": answer, "citation_coverage": None, "verifications": []}
+    assert score_answerable(question, result)["correctness"] == expected
+
+
+@pytest.mark.parametrize(("answer", "expected"), [
+    ("The last-added middleware runs first on requests and last on responses. "
+     "Set response.headers['X-Process-Time'] before returning.", 1.0),
+    ("The last added middleware runs first on requests and first on responses. "
+     "Set response.headers['X-Process-Time'] before returning.", 2 / 3),
+])
+def test_middleware_order_checks_each_direction(questions, answer, expected):
+    question = next(row for row in questions if row["question"].startswith("What is the request and response order"))
+    result = {"answer": answer, "citation_coverage": None, "verifications": []}
+    assert score_answerable(question, result)["correctness"] == expected

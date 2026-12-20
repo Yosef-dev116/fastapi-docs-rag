@@ -37,9 +37,9 @@ def matches_fact(text: str, fact: str, question: dict) -> bool:
 
     normalized = " ".join(re.sub(r"[`*]", "", text.casefold()).replace("’", "'").split())
     contradictions = question.get("contradicting_fact_patterns", {}).get(fact, ())
-    return any(re.search(pattern, normalized) for pattern in patterns) and not any(
-        re.search(pattern, normalized) for pattern in contradictions
-    )
+    if any(re.search(pattern, normalized) for pattern in contradictions):
+        return False
+    return any(re.search(pattern, normalized) for pattern in patterns)
 
 
 def score_answerable(question: dict, result: dict) -> dict:
