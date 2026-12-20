@@ -4,6 +4,8 @@ A Retrieval-Augmented Generation system that answers questions about FastAPI
 using its own tutorial documentation, with inline citations and an
 independent fact-check on every cited claim.
 
+**Live demo:** https://yosef-fastapi-docs-rag.streamlit.app
+
 ![Screenshot of the app answering "How do I add a background task in FastAPI?"](screenshot.jpg)
 
 ## Results
